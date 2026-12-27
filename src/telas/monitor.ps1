@@ -40,6 +40,7 @@ function Update-Monitor {
         $nova = $l
         Update-Maximos $l
         foreach ($c in $script:UI.Graficos.Keys) { $script:UI.Graficos[$c].Somar($l.Hora, $l.$c) }
+        if ($script:Preferencias.AvisoTemperatura) { foreach ($q in Get-AvisosTemperatura $l) { Show-AvisoTemperatura $q } }
     }
     if ($m.Medidor.Erro -and -not $m.Avisou) { $m.Avisou = $true; Write-Log "O Monitor parou de medir: $($m.Medidor.Erro)" 'ERRO' }
     if ($m.Medidor.Medindo) {
@@ -47,6 +48,22 @@ function Update-Monitor {
     }
     elseif ($m.Medidor.Erro) { $script:UI.EstadoMonitor.Text = 'A medição parou por um erro. Veja o Histórico e clique em Continuar para tentar de novo.'; $script:UI.PausaMonitor.Text = 'Continuar' }
     if ($nova) { $m.Ultima = $nova; Show-Leitura $nova }
+}
+
+# Mostra o quadro no canto da tela e toca o som de alerta do Windows. O jogo continua em primeiro plano.
+function Show-AvisoTemperatura($Item, [switch]$Exemplo) {
+    if ($script:UI.Aviso) { $script:UI.Aviso.Close() }
+    $titulo = "$($Item.Nome) a $($Item.Valor.ToString('0')) °C"
+    $texto = if ($Exemplo) { 'Este é só um exemplo. O aviso de verdade aparece assim, com som, quando algo fica muito quente por 10 segundos.' } else { "Está muito quente. $($script:ConselhoTemperatura[$Item.Medida])" }
+    $a = $script:UI.Aviso = New-Object CentralDoPC.Aviso($titulo, $texto, $script:Cores.Desatualizado, 15)
+    if ($Autoteste) { $a.Location = New-Object System.Drawing.Point(-20000, -20000) } else { [System.Media.SystemSounds]::Exclamation.Play() }
+    $a.Show()
+    if (-not $Exemplo) { Write-Log "Temperatura alta: $titulo" 'AVISO' }
+}
+
+function Set-AvisoTemperatura([bool]$Sim) {
+    $script:Preferencias.AvisoTemperatura = $Sim; $script:AvisosTemperatura = @{}
+    $script:UI.BotaoAviso.Selecionado = $Sim; $script:UI.BotaoAviso.Text = "Aviso de temperatura: $(if ($Sim) { 'ligado' } else { 'desligado' })"
 }
 
 function Update-FaixaTemperatura($l) {
@@ -119,12 +136,14 @@ function Add-TelaMonitor {
     $painelM.Dock = 'Fill'
     $painelM.Controls.Add($linhas); $painelM.Controls.Add($periodos); $painelM.Controls.Add($ui.EstadoMonitor)
     $ui.PausaMonitor = New-Botao 'Pausar' { Invoke-Seguro { Switch-Monitor } }
-    $ui.AbaMonitor = & $novaAba 'Monitor' ('Em cima, o uso; embaixo, as temperaturas. Uso alto do processador ou da placa de vídeo é normal em jogo. ' +
-        'A temperatura do processador não aparece porque só dá para ler instalando um driver no núcleo do Windows, que os anti-cheats podem bloquear.') $painelM @($ui.PausaMonitor, (New-Botao 'Zerar máximos' { Invoke-Seguro { Reset-MaximosMonitor } }))
+    $ui.BotaoAviso = New-Botao 'Aviso de temperatura: desligado' { Invoke-Seguro { Set-AvisoTemperatura (-not $script:Preferencias.AvisoTemperatura); Export-Preferencias } }
+    $ui.AbaMonitor = & $novaAba 'Monitor' ('Em cima, o uso; embaixo, as temperaturas. Uso alto em jogo é normal. Se a placa de vídeo passar de 88 °C ou o SSD de 80 °C, o app avisa com som e um quadro no canto da tela. ' +
+        'A temperatura do processador não aparece porque só dá para ler instalando um driver no núcleo do Windows, que os anti-cheats podem bloquear.') $painelM @($ui.PausaMonitor, (New-Botao 'Zerar máximos' { Invoke-Seguro { Reset-MaximosMonitor } }), $ui.BotaoAviso, (New-Botao 'Ver um exemplo do aviso' { Invoke-Seguro { Show-AvisoTemperatura ([pscustomobject]@{ Medida = 'Temp'; Nome = 'Placa de vídeo'; Valor = 90 }) -Exemplo } }))
+    Set-AvisoTemperatura $script:Preferencias.AvisoTemperatura
     $ui.RelogioMonitor = New-Object System.Windows.Forms.Timer
     $ui.RelogioMonitor.Interval = 500
     $ui.RelogioMonitor.Add_Tick({ Invoke-Seguro { Update-Monitor } })
     # Começa sozinha logo depois de o app abrir; depois disso só para em Pausar ou ao fechar o app.
     $abas.Add_SelectedIndexChanged({ if ($script:UI.Abas.SelectedTab -eq $script:UI.AbaMonitor -and -not $script:Monitor) { Invoke-Seguro { Start-Monitor } } })
-    $form.Add_FormClosed({ $script:UI.RelogioMonitor.Stop(); Stop-Medicao })
+    $form.Add_FormClosed({ $script:UI.RelogioMonitor.Stop(); Stop-Medicao; if ($script:UI.Aviso) { $script:UI.Aviso.Close() } })
 }

@@ -1,8 +1,12 @@
 ﻿# Preferências da janela, guardadas entre uma abertura e outra.
 
 function Import-Preferencias {
-    $script:Preferencias = @{ MenuRecolhido = $false }
-    try { $script:Preferencias.MenuRecolhido = [bool]([System.IO.File]::ReadAllText($script:ArquivoPreferencias) | ConvertFrom-Json).MenuRecolhido } catch { }   # sem o arquivo, vale o padrão
+    $script:Preferencias = @{ MenuRecolhido = $false; AvisoTemperatura = $true }
+    try {
+        $lidas = [System.IO.File]::ReadAllText($script:ArquivoPreferencias) | ConvertFrom-Json
+        foreach ($k in @($script:Preferencias.Keys)) { if ($lidas.$k -is [bool]) { $script:Preferencias[$k] = $lidas.$k } }
+    }
+    catch { }   # sem o arquivo, vale o padrão
 }
 
 function Export-Preferencias {

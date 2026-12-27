@@ -13,15 +13,20 @@ public static class Disco {
     public static void Ler(out double temp, out double vida) {
         temp = vida = -1; int r; var n = new byte[12];
         using (var c = Abrir(Environment.SystemDirectory.Substring(0, 2))) if (c.IsInvalid || !DeviceIoControl(c, 0x2D1080, null, 0, n, 12, out r, IntPtr.Zero)) return;
-        using (var h = Abrir("PhysicalDrive" + BitConverter.ToInt32(n, 4))) {
+        int numero = BitConverter.ToInt32(n, 4), p; var b = Registro(numero, out p);
+        if (b != null) { temp = Boa(BitConverter.ToUInt16(b, p + 1) - 273); if (temp > 0) { vida = b[p + 5]; return; } }
+        using (var h = Abrir("PhysicalDrive" + numero)) {
             if (h.IsInvalid) return;
-            var b = new byte[560];   // pedido: protocolo NVMe, página 2 do registro de saúde
-            foreach (var x in new[] { new[] { 0, 50 }, new[] { 8, 3 }, new[] { 12, 2 }, new[] { 16, 2 }, new[] { 24, 40 }, new[] { 28, 512 } }) BitConverter.GetBytes(x[1]).CopyTo(b, x[0]);
-            if (DeviceIoControl(h, 0x2D1400, b, b.Length, b, b.Length, out r, IntPtr.Zero)) { int p = 8 + BitConverter.ToInt32(b, 24); if (p == 48) { temp = Boa(BitConverter.ToUInt16(b, p + 1) - 273); if (temp > 0) vida = b[p + 5]; } }
-            if (temp > 0) return;
             var q = new byte[12]; q[0] = 52; var o = new byte[512];   // discos que não são NVMe: alguns informam por aqui
             if (DeviceIoControl(h, 0x2D1400, q, 12, o, 512, out r, IntPtr.Zero) && BitConverter.ToUInt16(o, 12) > 0) temp = Boa(BitConverter.ToInt16(o, 26));
         }
+    }
+    // O registro de saúde de um disco NVMe, ou null se ele não tiver. Os dados começam na posição p.
+    public static byte[] Registro(int numero, out int p) {
+        int r; p = 0; var b = new byte[560];   // pedido: protocolo NVMe, página 2 do registro de saúde
+        foreach (var x in new[] { new[] { 0, 50 }, new[] { 8, 3 }, new[] { 12, 2 }, new[] { 16, 2 }, new[] { 24, 40 }, new[] { 28, 512 } }) BitConverter.GetBytes(x[1]).CopyTo(b, x[0]);
+        using (var h = Abrir("PhysicalDrive" + numero)) if (h.IsInvalid || !DeviceIoControl(h, 0x2D1400, b, b.Length, b, b.Length, out r, IntPtr.Zero)) return null;
+        p = 8 + BitConverter.ToInt32(b, 24); return p == 48 ? b : null;
     }
     public static double Boa(double c) { return c >= 5 && c <= 125 ? c : -1; }   // fora disso é sensor sem resposta
 }

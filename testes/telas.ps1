@@ -38,10 +38,10 @@ try {
 
     '3) menu e atalhos das telas'
     Set-MenuRecolhido $true; Export-Preferencias; $estreito = $ui.Lado.Width
-    Check 'recolhido: só ícones, com o nome ao passar o mouse' ($ui.Nav[3].Compacto -and -not $ui.Marca.Visible -and $ui.Dica.GetToolTip($ui.Nav[3]) -eq 'Otimizações')
+    Check 'recolhido: só ícones, com o nome ao passar o mouse' ($ui.Nav[4].Compacto -and -not $ui.Marca.Visible -and $ui.Dica.GetToolTip($ui.Nav[4]) -eq 'Otimizações')
     $script:Preferencias = $null; Import-Preferencias; Check 'a escolha fica guardada' ($script:Preferencias.MenuRecolhido -eq $true)
     $ui.BotaoMenu.PerformClick(); Import-Preferencias
-    Check 'o botão abre de novo e guarda' ($ui.Lado.Width -gt 3 * $estreito -and $ui.Marca.Visible -and -not $script:Preferencias.MenuRecolhido -and -not $ui.Dica.GetToolTip($ui.Nav[3]))
+    Check 'o botão abre de novo e guarda' ($ui.Lado.Width -gt 3 * $estreito -and $ui.Marca.Visible -and -not $script:Preferencias.MenuRecolhido -and -not $ui.Dica.GetToolTip($ui.Nav[4]))
     $n = @($ui.GradeOtim.Rows | Where-Object { $_.Cells[0].Value -eq $true }).Count; $l = $ui.GradeOtim.Rows | Where-Object { $_.Cells[0].Value -is [bool] } | Select-Object -First 1
     $l.Cells[0].Value = -not $l.Cells[0].Value; $n += $(if ($l.Cells[0].Value) { 1 } else { -1 }); $bt = $ui.GradeOtim.Contador
     Check 'o botão conta os marcados' ($bt.Text -eq $(if ($n) { "Aplicar marcados ($n)..." } else { 'Aplicar marcados...' }))

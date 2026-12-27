@@ -18,6 +18,7 @@ if (-not $script:CodigoLimpador.Contains($real)) { throw 'A trava da Lixeira nã
 $script:CodigoLimpador = $script:CodigoLimpador.Replace($real, 'Esvaziou++; return true;').Replace('public static bool EsvaziarLixeira', 'public static int Esvaziou; public static bool EsvaziarLixeira')
 Initialize-Limpador
 $raiz = Join-Path $Pasta 'usuario'; $l = "$raiz\AppData\Local"; $r = "$raiz\AppData\Roaming"
+$real1 = $env:LOCALAPPDATA; $real2 = $env:APPDATA; $real3 = $env:USERPROFILE
 $env:LOCALAPPDATA = $l; $env:APPDATA = $r; $env:USERPROFILE = $raiz
 function Arq($caminho, [double]$mb, [int]$dias, [int]$criado = -1) {
     [void][IO.Directory]::CreateDirectory((Split-Path $caminho)); [IO.File]::WriteAllBytes($caminho, (New-Object byte[] ([int]($mb * 1MB))))
@@ -91,21 +92,37 @@ try {
     Check 'Lixeira: usa o comando do Windows (simulado)' ([CentralDoPC.Limpador]::Esvaziou -eq 1 -and $x.Nome -eq 'Lixeira')
     Check 'item fora da lista não faz nada' (-not (& $script:BlocoLimpar $script:CodigoLimpeza.ToString() @('C:\', '..\..')))
 
-    '6) o que mais ocupa (só leitura, no PC de verdade)'
+    '6) o que mais ocupa: um disco de mentira'
+    $d = "$Pasta\disco"; Arq "$d\Filmes\ferias\video.mp4" 3 10; Arq "$d\Filmes\solto.txt" 1 10; Arq "$d\Filmes\a\b\c\d\fundo.bin" 2 10; Arq "$d\Mods\pacote.zip" 4 10
+    [void](cmd.exe /c mklink /H "$d\Mods\copia.zip" "$d\Mods\pacote.zip"); [void](cmd.exe /c mklink /J "$d\Mods\atalho" "$raiz\Fotos")
+    $v = New-Object CentralDoPC.Varredura; $v.MinimoPasta = 1MB; $v.MinimoArquivo = 2MB; $v.Rodar(@($d), @("$d\Fora"))
+    Check 'soma as pastas de dentro, até as fundas' ($v.Pastas["$d\Filmes"] -eq 6MB -and $v.Pastas["$d\Filmes\a\b\c\d"] -eq 2MB -and $v.Pastas["$d\Filmes\a"] -eq 2MB)
+    Check 'não segue atalho de pasta' (-not $v.Pastas.ContainsKey("$d\Mods\atalho"))
+    Check 'arquivo que está em duas pastas aparece uma vez' (@($v.Arquivos | Where-Object { $_.Caminho -like '*\Mods\*' }).Count -eq 1 -and $v.Arquivos[0].Lugares -eq 2)
+    $c = @(Get-ConteudoEspaco $v "$d\Filmes"); Check 'dentro da pasta: do maior para o menor' (($c.Nome -join ',') -like 'ferias,a*')
+    Check 'quem decide sobre cada arquivo' (((@("$raiz\Videos\x.mp4", "$raiz\Downloads\y.exe", "$raiz\Jogo\z.dll", "$l\App\k.zip", 'C:\pagefile.sys', 'D:\Filmes\w.mkv') | ForEach-Object { (Get-TipoArquivo $_)[1] }) -join ',') -eq 'Você decide,Você decide,De um programa,De um programa,Do Windows,Você decide')
+
+    '7) no PC de verdade (só leitura)'
     $script:UI.AbasLimpeza.SelectedIndex = 1
-    $t0 = Get-Date; $esp = @(& $script:BlocoEspaco 0); $seg = ((Get-Date) - $t0).TotalSeconds
-    "     $($esp.Count) itens em $($seg.ToString('0')) s"
-    $dl = $esp | Where-Object { $_.Pasta -eq "$raiz\Downloads" }
-    Check 'achou a pasta de Downloads' ([bool]$dl)
-    $grande = $esp | Where-Object { $_.Tipo -eq 'Pasta' -and $_.GB -ge 1 -and $_.GB -le 6 -and $_.Pasta -like "$env:ProgramFiles*" -and $_.Pasta -notlike '*Steam*' } | Select-Object -First 1
+    $env:LOCALAPPDATA = $real1; $env:APPDATA = $real2; $env:USERPROFILE = $real3
+    $t0 = Get-Date; $esp = @(& $script:BlocoEspaco 1); $seg = ((Get-Date) - $t0).TotalSeconds
+    "     $($esp.Count - 1) itens e $($esp[-1].Varredura.Arquivos.Count) arquivos grandes em $($seg.ToString('0')) s"
+    $grande = $esp | Where-Object { $_.Tipo -eq 'Pasta' -and $_.GB -le 6 -and $_.Pasta -like "$env:ProgramFiles*" -and $_.Pasta -notlike '*Steam*' } | Select-Object -First 1
     if ($grande) { $conf = (Get-ChildItem -LiteralPath $grande.Pasta -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1GB; Check 'tamanho de pasta confere com o Windows' ([math]::Abs($conf - $grande.GB) -le 0.15) }
-    Complete-Espaco @($esp | Where-Object { $_.GB -ge 1 }) $null
-    Check 'em ordem de tamanho' ($script:UI.GradeEspaco.Rows.Count -lt 2 -or $script:UI.GradeEspaco.Rows[0].Cells['GB'].Value -ge $script:UI.GradeEspaco.Rows[1].Cells['GB'].Value)
+    Complete-Espaco $esp $null
+    $g = $script:UI.GradeEspaco; Check 'em ordem de tamanho' ($g.Rows.Count -lt 2 -or $g.Rows[0].Cells['GB'].Value -ge $g.Rows[1].Cells['GB'].Value)
     Foto 'espaco'
+    $p = $g.Rows | Where-Object { $_.Tag.Tipo -eq 'Pasta' -and $esp[-1].Varredura.Filhas($_.Tag.Pasta).Count } | Select-Object -First 1
+    if ($p) {
+        $antes = $g.Rows.Count; $dentro = $p.Tag.Pasta; $gb = $p.Tag.GB; $g.CurrentCell = $p.Cells[0]; Enter-Espaco
+        Check 'duplo clique entra na pasta, e a soma fecha' ($script:Espaco.Pasta -eq $dentro -and [math]::Abs(($g.Rows | ForEach-Object { $_.Tag.GB } | Measure-Object -Sum).Sum - $gb) -le 0.12 -and $script:UI.VoltarEspaco.Enabled)
+        Foto 'espaco_dentro'; Exit-Espaco; Check 'Voltar traz a lista principal' ($g.Rows.Count -eq $antes -and -not $script:UI.VoltarEspaco.Enabled)
+    }
+    $script:UI.AbasLimpeza.SelectedIndex = 2; Foto 'arquivos'; $script:UI.AbasLimpeza.SelectedIndex = 1
     $f.Size = $f.MinimumSize; Foto 'espaco_mini'; $script:UI.AbasLimpeza.SelectedIndex = 0; Foto 'lista_mini'
     $menu = $script:UI.StatusTexto.Parent
     Check 'menu inteiro visível no tamanho mínimo' (@($menu.Controls | Where-Object { $_.Visible -and $_.Text -and ($_.Bottom -gt $menu.ClientSize.Height -or $_.Height -lt 20) }).Count -eq 0)
 }
-finally { $trava.Close(); if ($falso) { $falso.Kill() }; $f.Close(); $f.Dispose(); [void](cmd.exe /c rmdir "$l\Temp\atalho") }
+finally { $trava.Close(); if ($falso) { $falso.Kill() }; $f.Close(); $f.Dispose(); [void](cmd.exe /c rmdir "$l\Temp\atalho"); [void](cmd.exe /c rmdir "$Pasta\disco\Mods\atalho") }
 "RESULTADO: $($script:ok) ok, $($script:ruim) falha(s)"
 if ($script:ruim) { exit 1 }

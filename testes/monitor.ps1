@@ -21,28 +21,34 @@ try {
     $ate = (Get-Date).AddSeconds(15); while (-not $script:Monitor -and (Get-Date) -lt $ate) { Bombear 0.1 }
     Check 'começa sozinho, sem abrir a tela' ($script:Monitor -and $script:UI.Abas.SelectedTab -ne $script:UI.AbaMonitor)
     $script:UI.Abas.SelectedTab = $script:UI.AbaMonitor
+    $ate = (Get-Date).AddSeconds(10); $n = $script:UI.Graficos.Cpu.Pontos; while ($script:UI.Graficos.Cpu.Pontos -eq $n -and (Get-Date) -lt $ate) { Bombear 0.05 }   # conta a partir de uma leitura: ligar a placa pode demorar com um jogo aberto
     $n = $script:UI.Graficos.Cpu.Pontos; Bombear 4.5
     Check 'medindo uma vez por segundo' (($script:UI.Graficos.Cpu.Pontos - $n) -in 4, 5)
+    "     em 4,5 segundos: $($script:UI.Graficos.Cpu.Pontos - $n) leituras"
     Check 'sem erro' ($script:Monitor.Medidor.Erro -eq '')
 
     '2) números iguais aos do Windows'
     # Carga conhecida: ocupa 4 threads por alguns segundos.
     $med = New-Object CentralDoPC.Medidor; $med.Iniciar()
     $carga = 1..4 | ForEach-Object { $p = [powershell]::Create().AddScript('$f=(Get-Date).AddSeconds(8);while((Get-Date) -lt $f){for($i=0;$i -lt 20000;$i++){}}'); [pscustomobject]@{ P = $p; H = $p.BeginInvoke() } }
-    $win = foreach ($n in 1..6) { Start-Sleep -Milliseconds 900; (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime }
+    # O contador bruto do Windows, lido no começo e no fim, cobre o mesmo intervalo das leituras do app. Assim um jogo aberto não atrapalha a comparação.
+    $bruto = { $x = Get-CimInstance Win32_PerfRawData_PerfOS_Processor -Filter "Name='_Total'"; [pscustomobject]@{ Parado = [double]$x.PercentProcessorTime; Tempo = [double]$x.Timestamp_Sys100NS; Hora = Get-Date } }
+    Start-Sleep -Milliseconds 900; $c0 = & $bruto; Start-Sleep -Milliseconds 6000; $c1 = & $bruto
+    $win = 100 * (1 - ($c1.Parado - $c0.Parado) / ($c1.Tempo - $c0.Tempo))
     $os = Get-CimInstance Win32_OperatingSystem
     $smi = if (Test-Path "$env:windir\System32\nvidia-smi.exe") { (& "$env:windir\System32\nvidia-smi.exe" --query-gpu=temperature.gpu,memory.used,memory.total,fan.speed --format=csv,noheader,nounits) -split ',\s*' }
     $l = @(while ($x = $med.Proxima()) { $x }); $med.Parar()
     foreach ($c in $carga) { [void]$c.P.EndInvoke($c.H); $c.P.Dispose() }
-    $u = $l[-1]
-    "     processador: app $((Media $l Cpu).ToString('0.0'))%  Windows $(($win | Measure-Object -Average).Average.ToString('0.0'))%"
+    $u = $l[-1]; $meu = Media @($l | Where-Object { $_.Hora -gt $c0.Hora.AddSeconds(0.5) -and $_.Hora -le $c1.Hora.AddSeconds(0.5) }) Cpu
+    "     processador: app $($meu.ToString('0.0'))%  Windows $($win.ToString('0.0'))%"
     "     memória: app $($u.Ram.ToString('0.0'))%  Windows $((100 * (1 - $os.FreePhysicalMemory / $os.TotalVisibleMemorySize)).ToString('0.0'))%"
     "     placa: app $($u.Temp) C, $([int]($u.Vram * 1024)) de $([int]($u.VramTotal * 1024)) MB, ventoinha $($u.Ventoinha)%, $($u.Watts) W, $($u.Mhz) MHz   nvidia-smi $($smi -join ' / ')"
-    Check 'processador (até 8 pontos)' ([math]::Abs((Media $l Cpu) - ($win | Measure-Object -Average).Average) -le 8)
+    Check 'processador (até 8 pontos)' ([math]::Abs($meu - $win) -le 8)
     Check 'memória (até 2 pontos)' ([math]::Abs($u.Ram - 100 * (1 - $os.FreePhysicalMemory / $os.TotalVisibleMemorySize)) -le 2)
     if ($smi) {
         $ptbr = [Globalization.CultureInfo]::InvariantCulture
-        Check 'temperatura (até 2 graus)' ([math]::Abs($u.Temp - [double]::Parse($smi[0], $ptbr)) -le 2)
+        # Com um jogo aberto a temperatura oscila: vale a leitura mais próxima entre as três do mesmo momento.
+        Check 'temperatura (até 2 graus)' ((@($l | Select-Object -Last 3 | ForEach-Object { [math]::Abs($_.Temp - [double]::Parse($smi[0], $ptbr)) }) | Measure-Object -Minimum).Minimum -le 2)
         Check 'memória de vídeo (até 100 MB)' ([math]::Abs($u.Vram * 1024 - [double]::Parse($smi[1], $ptbr)) -le 100)
         Check 'total de vídeo igual' ([math]::Abs($u.VramTotal * 1024 - [double]::Parse($smi[2], $ptbr)) -le 1)
     }
@@ -111,14 +117,31 @@ try {
     Reset-MaximosMonitor
     Check 'zerar recomeça do valor atual' ($script:Monitor.Maximos.Cpu.Valor -eq $x.Cpu -and $script:UI.Graficos.Cpu.Maximo -notlike '*100%*')
 
-    '6) PC sem placa NVIDIA'
+    '6) aviso de temperatura'
+    $script:AvisosTemperatura = @{}; $t0 = Get-Date
+    $avisar = { param($de, $ate, $temp, $disco = -1) @(foreach ($s in $de..$ate) { $x = New-Object CentralDoPC.Leitura; $x.Hora = $t0.AddSeconds($s); $x.Temp = $temp; $x.TempDisco = $disco; Get-AvisosTemperatura $x }) }
+    Check 'pico rápido não avisa' (@(& $avisar 0 8 92).Count -eq 0 -and @(& $avisar 9 12 86).Count -eq 0)
+    Check 'muito quente por 10 segundos avisa uma vez' (@(& $avisar 20 28 90).Count -eq 0 -and @(& $avisar 29 29 90).Count -eq 1 -and @(& $avisar 30 200 91).Count -eq 0)
+    Check 'continua quente: repete só depois de 10 minutos' (@(& $avisar 201 640 91).Count -eq 1)
+    Check 'esfriou e esquentou de novo: avisa' (@(& $avisar 641 650 60).Count -eq 0 -and @(& $avisar 651 660 90).Count -eq 1)
+    Check 'o SSD tem o próprio limite' ((& $avisar 700 709 60 81).Nome -eq 'SSD do Windows')
+    Show-AvisoTemperatura ([pscustomobject]@{ Medida = 'Temp'; Nome = 'Placa de vídeo'; Valor = 91.0 }); [System.Windows.Forms.Application]::DoEvents()
+    $av = $script:UI.Aviso; $b = New-Object System.Drawing.Bitmap($av.Width, $av.Height); $av.DrawToBitmap($b, $av.ClientRectangle); $b.Save("$Pasta\aviso.png")
+    Check 'o quadro sai desenhado, com a faixa colorida' ($b.GetPixel(2, 30).ToArgb() -eq $script:Cores.Desatualizado.ToArgb() -and $b.GetPixel($b.Width - 10, $b.Height - 6).ToArgb() -eq [CentralDoPC.Tema]::Cartao.ToArgb()); $b.Dispose()
+    $cp = $av.GetType().GetProperty('CreateParams', [Reflection.BindingFlags]'NonPublic,Instance').GetValue($av, $null)
+    Check 'aparece por cima sem tirar o foco do jogo' ($av.Visible -and ($cp.ExStyle -band 0x08000008) -eq 0x08000008 -and [System.Windows.Forms.Form]::ActiveForm -ne $av)
+    Show-AvisoTemperatura ([pscustomobject]@{ Medida = 'Temp'; Nome = 'Placa de vídeo'; Valor = 90.0 }) -Exemplo; Check 'um aviso novo fecha o anterior' ($av.IsDisposed -and $script:UI.Aviso.Visible)
+    $script:UI.BotaoAviso.PerformClick(); $script:Preferencias = $null; Import-Preferencias
+    Check 'desligar fica guardado' (-not $script:Preferencias.AvisoTemperatura -and $script:UI.BotaoAviso.Text -like '*desligado')
+
+    '7) PC sem placa NVIDIA'
     foreach ($g in $script:UI.Graficos.Values) { $g.Limpar() }; $script:Monitor.Maximos = @{}
     & $usar (& $sim (Get-Date) 20 50 -1 -1); $f.Refresh()
     Check 'mostra Sem leitura e não quebra' ($script:UI.Graficos.Temp.Valor -eq 'Sem leitura' -and $script:UI.Graficos.Temp.Pontos -eq 0 -and $script:UI.Graficos.Temp.Maximo -eq '' -and $script:UI.Graficos.Cpu.Valor -eq '20%')
 
-    '7) fechar'
+    '8) fechar'
     Switch-Monitor; $medidor = $script:Monitor.Medidor; $f.Close()
-    Check 'fechar o app encerra a medição' (-not $medidor.Medindo -and -not $script:UI.RelogioMonitor.Enabled)
+    Check 'fechar o app encerra a medição e o aviso' ($script:UI.Aviso.IsDisposed -and -not $medidor.Medindo -and -not $script:UI.RelogioMonitor.Enabled)
 }
 finally { Stop-Medicao; $f.Dispose() }
 "RESULTADO: $($script:ok) ok, $($script:ruim) falha(s)"

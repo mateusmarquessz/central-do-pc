@@ -74,8 +74,29 @@ foi. Passe o mouse no gráfico para ver a hora e o valor. A medição para quand
 - A placa de vídeo pode ser de qualquer marca. As NVIDIA mostram também a memória de vídeo, a frequência e o consumo.
 - A temperatura do SSD aparece nos modelos NVMe e em parte dos SATA, junto com a vida útil já usada.
 - Em PCs que informam ao Windows o sensor da placa-mãe, ele aparece também.
+- **Aviso de temperatura**: se a placa de vídeo passar de 88 °C ou o SSD de 80 °C por 10 segundos, o app toca um som e mostra
+  um quadro no canto da tela, sem tirar você do jogo. Em jogos de tela cheia exclusiva talvez só o som apareça. O botão na tela
+  Monitor liga e desliga, e a Central precisa estar aberta (pode ficar minimizada).
 - A temperatura do processador fica de fora: para ler o sensor dele é preciso instalar um driver no núcleo do Windows, como
   fazem o HWMonitor e parecidos, e os anti-cheats podem bloquear.
+
+## Internet
+
+**Testar agora** mede em uns 25 segundos o ping, a perda de pacotes, a variação do ping, o ping com a internet ocupada, o
+download e o envio. Testa também o caminho até o seu roteador: assim dá para saber se o problema está em casa ou no provedor.
+
+- O teste completo usa até 600 MB. No 4G ou 5G, use **Só o ping**.
+- A velocidade é medida com o servidor de testes da Cloudflare (o do site speed.cloudflare.com) e o ping, com 1.1.1.1. Eles veem
+  só o endereço da sua conexão, como qualquer site. Nenhum dado do PC é enviado.
+- Para um resultado justo, pare downloads e vídeos antes. O ping de cada jogo depende de onde fica o servidor dele.
+
+## Saúde do PC
+
+Mostra o desgaste dos discos e o que o Windows registrou nos últimos 30 dias: desligamentos inesperados, telas azuis, erros de
+hardware, de disco e da placa de vídeo, programas que travaram e atualizações que falharam. O app só lê, não corrige sozinho.
+
+- **Desligamento inesperado** é todo aquele em que o Windows não foi encerrado: falta de luz, travamento ou botão segurado.
+- O desgaste aparece em SSDs NVMe. Nos outros discos vale o que o Windows diz.
 
 ## Antes e depois
 
@@ -93,7 +114,8 @@ Mostra se as mudanças valeram a pena. Para a comparação ser justa, meça semp
 
 - **Dá para limpar**: temporários com mais de 7 dias, relatórios de erro, cache da placa de vídeo, dos navegadores e do
   Discord, e a Lixeira. Só os dois primeiros vêm marcados, e nada é apagado sem confirmar.
-- **O que mais ocupa**: jogos e pastas com 1 GB ou mais. O app só mostra, não apaga.
+- **Jogos e pastas**: os que têm 1 GB ou mais, de todos os discos. Duplo clique entra na pasta. O app só mostra, não apaga.
+- **Arquivos grandes**: os maiores do PC, dizendo quais você pode decidir apagar e quais são de um programa ou do Windows.
 
 O que é limpo não volta, nem pela tela Desfazer. Limpar não deixa o PC mais rápido, a não ser que o disco esteja quase cheio.
 Limpar o cache da placa de vídeo pode fazer os jogos engasgarem na primeira vez.
@@ -131,7 +153,7 @@ Use a ferramenta oficial deles se quiser o mais recente.
 
 ## Onde ficam os arquivos
 
-Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido), `Logs`, `Relatorios` (HTML e uma lista de drivers que abre no Excel) e `Backup`.
+Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido e o aviso de temperatura), `Logs`, `Relatorios` (HTML e uma lista de drivers que abre no Excel) e `Backup`.
 **Não apague a pasta `Backup`**: é ela que permite desfazer os ajustes, e guarda as medições do Antes e depois.
 
 ## Como o código está organizado
@@ -142,7 +164,7 @@ Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido), `Logs`, `Re
 | --- | --- |
 | `src/nucleo` | Base usada por todos: log, administrador, ponto de restauração, aplicar e desfazer |
 | `src/visual` | Cores, botões, tabelas e avisos |
-| `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Antes e depois, Limpeza, relatório |
+| `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Internet, Saúde, Antes e depois, Limpeza, relatório |
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
 | `testes` | Conferem tudo com pastas, programas e chaves de mentira |

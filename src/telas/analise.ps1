@@ -3,12 +3,12 @@
 function Open-Configuracao($Item) {
     if (-not $Item) { $r = $script:UI.GradeAnalise.CurrentRow; if ($r) { $Item = $r.Tag } }
     if (-not $Item -or -not $Item.Url) { [void](Show-Mensagem 'Este item não tem uma tela de configuração.'); return }
-    if ($Item.Url -match '^aba:(.+)$') { $script:UI.Abas.Ir($script:UI[$Matches[1]]) } else { Start-Process $Item.Url }
+    if ($Item.Url -eq 'confiabilidade') { Start-Process perfmon.exe '/rel' } elseif ($Item.Url -match '^aba:(.+)$') { $script:UI.Abas.Ir($script:UI[$Matches[1]]) } else { Start-Process $Item.Url }
 }
 
 # O que aparece na coluna que resolve o item com um clique.
 function Get-RotuloAcao($Item) {
-    if (-not $Item.Url) { '' } elseif ($Item.Url -eq 'aba:AbaInicio') { 'Ver Inicialização' } elseif ($Item.Url -eq 'aba:AbaDrivers') { 'Ver Drivers' } else { 'Abrir ajuste' }
+    if (-not $Item.Url) { '' } elseif ($Item.Url -eq 'aba:AbaInicio') { 'Ver Inicialização' } elseif ($Item.Url -eq 'aba:AbaDrivers') { 'Ver Drivers' } elseif ($Item.Url -eq 'confiabilidade') { 'Ver no Windows' } else { 'Abrir ajuste' }
 }
 
 # Os quatro cartões do topo da análise.

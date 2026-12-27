@@ -14,6 +14,7 @@ function Initialize-App {
     $script:Limpeza = @(); $script:PreparoMonitor = $null; $script:OtimParcial = $null; $script:InicioLidos = 0
     $script:ArquivoPreferencias = Join-Path $script:PastaBase 'preferencias.json'
     Import-Preferencias
+    $script:AvisosTemperatura = @{}; $script:Espaco = $null
     $script:Tarefas = New-Object System.Collections.ArrayList
     $script:Backup = New-Object System.Collections.Generic.List[object]
     $script:Analise = $null; $script:Parecer = @(); $script:LinhasOtim = @()

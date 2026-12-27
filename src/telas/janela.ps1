@@ -36,11 +36,11 @@ function New-JanelaPrincipal {
     $ui.Marca.Text = $script:NomeApp; $ui.Marca.Font = $T::Numero; $ui.Marca.Dock = 'Fill'; $ui.Marca.TextAlign = 'MiddleLeft'; $ui.Marca.Padding = & $margem 6 0 0 0
     $alto.Controls.Add($ui.Marca); $alto.Controls.Add($ui.BotaoMenu)
     & $addLado $alto 'Absolute' (& $px 40)
-    $secao = { param($nome) $s = New-Object CentralDoPC.Secao; $s.Text = $nome; $s.Dock = 'Fill'; $s.Margin = & $margem 0 0 0 0; $ui.Secoes.Add($s); & $addLado $s 'Absolute' (& $px 27) }
+    $secao = { param($nome) $s = New-Object CentralDoPC.Secao; $s.Text = $nome; $s.Dock = 'Fill'; $s.Margin = & $margem 0 0 0 0; $ui.Secoes.Add($s); & $addLado $s 'Absolute' (& $px 26) }
 
     $abas = New-Object CentralDoPC.Paginas
     $ui.Abas = $abas
-    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
+    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Internet' = 0xE774; 'Saúde do PC' = 0xE95E; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
     # Cada página: título e explicação em cima, conteúdo no meio, botões embaixo.
     $novaAba = {
         param($titulo, $texto, $conteudo, $botoes, $onde = $abas)
@@ -60,7 +60,7 @@ function New-JanelaPrincipal {
         if ($principal) {
             $n = & $botaoLado $titulo $glifos[$titulo] { $script:UI.Abas.Ir($this.Tag) }
             $n.Tag = $p; $ui.Nav.Add($n)
-            & $addLado $n 'Absolute' (& $px 36)
+            & $addLado $n 'Absolute' (& $px 34)
         }
         $p
     }
@@ -78,12 +78,29 @@ function New-JanelaPrincipal {
     }
     $emoldurar = { param($c) $m = New-Object CentralDoPC.Moldura; $m.Dock = 'Fill'; $m.Margin = & $margem 0 0 0 0; $m.Controls.Add($c); $m }
 
+    # Uma fila de quatro cartões, guardados em $lista pelo nome.
+    $novosCartoes = {
+        param($lista, $nomes)
+        $fila = New-Object System.Windows.Forms.TableLayoutPanel
+        $fila.Dock = 'Top'; $fila.ColumnCount = 4; $fila.RowCount = 1; $fila.Height = & $px 132
+        $i = 0
+        foreach ($c in $nomes) {
+            $x = New-Object CentralDoPC.Cartao
+            $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Valor = [string][char]0x2013; $x.Dock = 'Fill'
+            $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 12
+            [void]$fila.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 25)))
+            $fila.Controls.Add($x, $i, 0); $lista[$c[0]] = $x; $i++
+        }
+        $fila
+    }
+
     # --- Telas, na ordem do menu ---
     # O ponto antes do nome faz a tela enxergar $ui, $novaAba, $novaGrade e os outros atalhos criados acima.
     & $secao 'Dia a dia'
     . Add-TelaAnalise
     . Add-TelaMonitor
     . Add-TelaModoJogo
+    . Add-TelaInternet
     & $secao 'Melhorar o PC'
     . Add-TelaOtimizacoes
     . Add-TelaInicializacao
@@ -91,6 +108,7 @@ function New-JanelaPrincipal {
     . Add-TelaAplicativos
     . Add-TelaDrivers
     & $secao 'Acompanhar'
+    . Add-TelaSaude
     . Add-TelaMedicoes
     . Add-TelaDesfazer
     . Add-TelaLog
@@ -99,12 +117,12 @@ function New-JanelaPrincipal {
     & $addLado (New-Object System.Windows.Forms.Label) 'Percent' 100
     $ui.StatusTexto = New-Object System.Windows.Forms.Label
     $ui.StatusTexto.Dock = 'Fill'; $ui.StatusTexto.Font = $T::Pequena; $ui.StatusTexto.ForeColor = $T::Suave; $ui.StatusTexto.TextAlign = 'BottomLeft'; $ui.StatusTexto.Padding = & $margem 8 0 4 4
-    & $addLado $ui.StatusTexto 'Absolute' (& $px 54)
+    & $addLado $ui.StatusTexto 'Absolute' (& $px 46)
     $ui.Progresso = New-Object CentralDoPC.Andamento
     $ui.Progresso.Dock = 'Fill'; $ui.Progresso.Margin = & $margem 10 2 10 2; $ui.Progresso.Visible = $false
     & $addLado $ui.Progresso 'Absolute' (& $px 8)
 
-    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp))
+    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp, $bArq, $bNet, $bPin, $bSau))
     $ui.Nav[0].Selecionado = $true
     Set-MenuRecolhido $script:Preferencias.MenuRecolhido
     $form.Controls.Add($abas); $form.Controls.Add($lado)

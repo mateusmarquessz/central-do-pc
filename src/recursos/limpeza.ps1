@@ -1,4 +1,4 @@
-﻿# Limpeza de espaço: mede e apaga só sobras conhecidas, e mostra o que mais ocupa o disco.
+﻿# Limpeza de espaço: mede e apaga só sobras conhecidas. O que mais ocupa o disco fica em espaco.ps1.
 
 # Percorre as pastas. Nunca segue atalhos de pasta (que podem levar a outro lugar) e pula o que estiver em uso.
 $script:CodigoLimpador = @'
@@ -125,44 +125,6 @@ $script:BlocoLimpar = {
         else { foreach ($p in $x.Pastas) { $c = [CentralDoPC.Limpador]::Limpar($p, $x.Limite); $r.Bytes += $c.Bytes; $r.Arquivos += $c.Arquivos; $r.Presos += $c.Presos } }
         $r
     }
-}
-
-# O que mais ocupa espaço: jogos da Steam e da Epic, e pastas a partir de 1 GB. Só olha, não apaga nada.
-$script:BlocoEspaco = {
-    param([double]$MinimoGB)
-    $pular = New-Object System.Collections.Generic.List[string]
-    $itens = New-Object System.Collections.Generic.List[object]
-    $novo = { param($nome, $pasta, $bytes, $tipo, $uso) $itens.Add([pscustomobject]@{ Nome = $nome; Pasta = $pasta; GB = [math]::Round($bytes / 1GB, 1); Tipo = $tipo; Uso = $uso }) }
-    $ler = { param($arq) try { [System.IO.File]::ReadAllText($arq, [System.Text.Encoding]::UTF8) } catch { '' } }
-
-    $steam = [string](Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
-    if ($steam) {
-        $steam = $steam.Replace('/', '\')
-        $libs = @($steam) + @([regex]::Matches((& $ler "$steam\steamapps\libraryfolders.vdf"), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value.Replace('\\', '\') })
-        foreach ($lib in $libs | Sort-Object -Unique) {
-            $pular.Add("$lib\steamapps\common")   # os jogos já entram um a um, pelo tamanho que a Steam informa
-            foreach ($f in @(Get-ChildItem -LiteralPath "$lib\steamapps" -Filter 'appmanifest_*.acf' -ErrorAction SilentlyContinue)) {
-                $t = & $ler $f.FullName
-                $v = { param($campo) [regex]::Match($t, "`"$campo`"\s+`"([^`"]*)`"").Groups[1].Value }
-                $jogado = [long]('0' + (& $v 'LastPlayed'))
-                & $novo (& $v 'name') "$lib\steamapps\common\$(& $v 'installdir')" ([double]('0' + (& $v 'SizeOnDisk'))) 'Jogo da Steam' $(if ($jogado) { [DateTimeOffset]::FromUnixTimeSeconds($jogado).LocalDateTime } else { $null })
-            }
-        }
-    }
-    foreach ($f in @(Get-ChildItem -LiteralPath "$env:ProgramData\Epic\EpicGamesLauncher\Data\Manifests" -Filter '*.item' -ErrorAction SilentlyContinue)) {
-        try { $j = (& $ler $f.FullName) | ConvertFrom-Json; $pular.Add($j.InstallLocation.Replace('/', '\')); & $novo $j.DisplayName $j.InstallLocation.Replace('/', '\') ([double]$j.InstallSize) 'Jogo da Epic' $null } catch { }
-    }
-
-    $raiz = "$env:SystemDrive\"
-    $fora = 'Windows', 'Users', 'Program Files', 'Program Files (x86)', 'ProgramData', 'System Volume Information', '$Recycle.Bin', 'Recovery', 'Config.Msi'
-    $pastas = @(Get-ChildItem -LiteralPath $raiz -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin $fora })
-    $pastas += @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, $env:LOCALAPPDATA, $env:APPDATA | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -Force -ErrorAction SilentlyContinue })
-    $pastas += @(Get-ChildItem -LiteralPath $env:USERPROFILE -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'AppData' })
-    foreach ($p in $pastas) {
-        if ($pular -contains $p.FullName -or $p.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { continue }
-        & $novo $p.Name $p.FullName ([CentralDoPC.Limpador]::Medir($p.FullName, [datetime]::MaxValue, $pular.ToArray()).Bytes) 'Pasta' $null
-    }
-    $itens | Where-Object { $_.GB -ge $MinimoGB } | Sort-Object GB -Descending
 }
 
 function Format-Tamanho([double]$Bytes) {

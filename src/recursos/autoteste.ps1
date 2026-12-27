@@ -8,6 +8,7 @@ function Complete-Autoteste {
             $bmp = [CentralDoPC.Tema]::Foto($f)
             $bmp.Save((Join-Path $Autoteste "$nome.png"), [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
         }
+        Initialize-Medidor; Complete-Saude @(& $script:BlocoSaude $script:DiasSaude) $null
         $n = 0
         foreach ($aba in $script:UI.Abas.TabPages) {
             $n++; $script:UI.Abas.SelectedTab = $aba
