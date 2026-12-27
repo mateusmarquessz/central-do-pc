@@ -53,7 +53,7 @@ public static class Tema {
         fracao = Math.Max(0, Math.Min(1, fracao));
         if (fracao > 0) Caixa(g, new RectangleF(r.X, r.Y, Math.Max(r.Height, (float)(r.Width * fracao)), r.Height), r.Height / 2, cor, Color.Empty);
     }
-    public static void Janela(Form f) { int v = Escuro ? 1 : 0; try { DwmSetWindowAttribute(f.Handle, 20, ref v, 4); v = ColorTranslator.ToWin32(Lateral); DwmSetWindowAttribute(f.Handle, 35, ref v, 4); v = ColorTranslator.ToWin32(Texto); DwmSetWindowAttribute(f.Handle, 36, ref v, 4); } catch { } }
+    public static void Janela(Form f) { int v = Escuro ? 1 : 0; try { if (DwmSetWindowAttribute(f.Handle, 20, ref v, 4) != 0) DwmSetWindowAttribute(f.Handle, 19, ref v, 4); v = ColorTranslator.ToWin32(Lateral); DwmSetWindowAttribute(f.Handle, 35, ref v, 4); v = ColorTranslator.ToWin32(Texto); DwmSetWindowAttribute(f.Handle, 36, ref v, 4); } catch { } }
     public static void Rolagem(Control c) { if (Escuro) try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } }
     public static Bitmap Foto(Form f) {
         var b = new Bitmap(f.Width, f.Height);

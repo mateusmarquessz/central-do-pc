@@ -1,0 +1,9 @@
+{
+    "Versao":  "3.2",
+    "Sha256":  "9D3D207E11A43C2F35C18E7C9271DFE1F37F5322DF7B4632B0CE51FFEA550B01",
+    "Novidades":  [
+                      "Teste de RAM: procura defeito na memória e abre o teste completo do Windows",
+                      "Aviso de versão nova, com as novidades e o botão de atualizar",
+                      "Windows 10: o app se adapta a ele, com o mesmo instalador"
+                  ]
+}

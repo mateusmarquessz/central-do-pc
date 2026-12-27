@@ -167,7 +167,7 @@ public static class CentralTela {
         Cpu = ([string]$cpu.Name).Trim(); Nucleos = $cpu.NumberOfCores; Threads = $cpu.NumberOfLogicalProcessors
         Gpus = @($gpus); Tela = $tela; Disco = $disco
         Placa = "$(([string]$bb.Manufacturer).Trim()) $(([string]$bb.Product).Trim())"; Bios = [string]$bio.SMBIOSBIOSVersion; DataBios = $bio.ReleaseDate
-        Windows = "$($os.Caption) $($cv.DisplayVersion) (build $($os.BuildNumber).$($cv.UBR))"; HorasLigado = ((Get-Date) - $os.LastBootUpTime).TotalHours
+        Windows = "$($os.Caption) $(if ($cv.DisplayVersion) { $cv.DisplayVersion } else { $cv.ReleaseId }) (build $($os.BuildNumber).$($cv.UBR))"; HorasLigado = ((Get-Date) - $os.LastBootUpTime).TotalHours
         IntegridadeMemoria = (@($dg.SecurityServicesRunning) -contains 2); Hags = $hags; Plano = $plano
         Processos = @($procs).Count; Top = @($top)
         Inicio = @($inicio | Sort-Object @{ e = { -not $_.Ativo } }, @{ e = { $_.MB }; Descending = $true }, Nome); Apps = @($apps)
@@ -222,7 +222,8 @@ function Get-Parecer($a) {
     & $add 'Placa-mãe' "$($a.Placa) ($rotulo)" 'NaoVerificado' "BIOS $($a.Bios), de $(Format-Data $a.DataBios)."
 
     $dias = [math]::Round($a.HorasLigado / 24, 1)
-    if ($dias -ge 5) { & $add 'Windows' "$($a.Windows), ligado há $dias dias" 'Atencao' "Reinicie o PC (use Reiniciar, não Desligar) para limpar a memória." }
+    if ($script:Win10 -and $a.Windows -notmatch 'LTSC|LTSB') { & $add 'Windows' $a.Windows 'Atencao' 'O suporte normal do Windows 10 acabou em outubro de 2025. Para receber correções de segurança até outubro de 2027, inscreva o PC no programa ESU, no Windows Update. Se o PC aceitar, passe para o Windows 11.' 'ms-settings:windowsupdate' }
+    elseif ($dias -ge 5) { & $add 'Windows' "$($a.Windows), ligado há $dias dias" 'Atencao' "Reinicie o PC (use Reiniciar, não Desligar) para limpar a memória." }
     else { & $add 'Windows' $a.Windows 'EmDia' 'Foi reiniciado há pouco tempo.' }
     & $add 'Plano de energia' $a.Plano 'NaoVerificado' $(if ($a.Notebook) { 'Em notebook, Equilibrado é o mais indicado.' } else { 'Equilibrado já rende bem. "Alto desempenho" é opcional, na aba Otimizações.' }) 'ms-settings:powersleep'
 

@@ -19,7 +19,8 @@ function Get-ChaveAcao($Acao) {
 
 # Traduz uma chave gravada em arquivo de volta para uma ação conhecida. Fora do catálogo, só aceita itens de inicialização.
 function Resolve-Acao([string]$Chave) {
-    foreach ($i in $script:Catalogo) { foreach ($a in $i.Acoes) { if ((Get-ChaveAcao $a) -eq $Chave) { return $a } } }
+    # As duas versões de Notícias entram para dar para desfazer mesmo depois de passar do Windows 10 para o 11.
+    foreach ($i in @($script:Catalogo) + @($script:Noticias)) { foreach ($a in $i.Acoes) { if ((Get-ChaveAcao $a) -eq $Chave) { return $a } } }
     $partes = $Chave -split '\|', 3
     if ($partes.Count -eq 3 -and $partes[0] -eq 'reg') {
         if ($partes[1] -match '^HK(CU|LM):\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\(Run|Run32|StartupFolder)$') {

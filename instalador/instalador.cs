@@ -206,12 +206,13 @@ static class Requisitos {
             if (r.Id == "windows") Windows(r, falso); else if (r.Id == "powershell") PowerShell(r, falso); else if (r.Id == "net") Net(r, falso); else Servico(r, falso);
         } catch (Exception e) { r.Dizer(r.Obrigatorio ? Estado.Falta : Estado.Aviso, "Não consegui conferir", e.Message); }
     }
+    public static int Build() { int b; int.TryParse(Ler(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") as string, out b); return b; }
     static void Windows(Requisito r, bool falso) {
-        int b; int.TryParse(Ler(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber") as string, out b); if (falso) b = 9600;
+        int b = falso ? 9600 : Build();
         if (!Environment.Is64BitOperatingSystem) r.Dizer(Estado.Falta, "Não serve", "Este Windows é de 32 bits, e o app precisa do de 64 bits.");
         else if (b < 17763) r.Dizer(Estado.Falta, "Não serve", "Este Windows é antigo demais. Atualize para o Windows 11 ou 10.");
         else if ((Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER") ?? "").StartsWith("ARM")) r.Dizer(Estado.Aviso, "Não testado", "Este PC usa processador ARM. O app não foi testado nele.");
-        else if (b < 22000) r.Dizer(Estado.Aviso, "Não testado", "Você tem o Windows 10. Deve funcionar, mas o app foi testado só no 11.");
+        else if (b < 22000) r.Dizer(Estado.Certo, "Serve", "Você tem o Windows 10. O app se adapta a ele.");
         else r.Dizer(Estado.Certo, "Certo", "Você tem o Windows 11, para o qual o app foi feito.");
     }
     // Abre o PowerShell do mesmo jeito que o app abre: assim aparecem também os bloqueios feitos por regras do PC.
@@ -500,7 +501,7 @@ class Janela : Form {
     }
     public void TelaPronto() {
         Pagina("Conclusão", "Instalação concluída", "A " + Motor.Nome + " " + Motor.Curta(Motor.Versao) + " está pronta para usar.", new Control[] {
-            Texto("Para desinstalar depois: Configurações > Aplicativos > Aplicativos instalados > " + Motor.Nome + ".", 122, 44, Tema.Texto), Em(abrir, 32, 184, Largura, 24) },
+            Texto("Para desinstalar depois: Configurações > Aplicativos > " + (Requisitos.Build() < 22000 ? "" : "Aplicativos instalados > ") + Motor.Nome + ".", 122, 44, Tema.Texto), Em(abrir, 32, 184, Largura, 24) },
             null, "Concluir", delegate { if (abrir.Checked) Motor.Abrir(); Close(); }, null, null);
     }
     public void TelaErro(string etapa, string m, Action deNovo) { Pagina(etapa, "Não deu certo", "Nada foi concluído.", new Control[] { Texto(m, 122, 160, Tema.Texto) }, null, "Tentar de novo", deNovo, "Fechar", Close); }

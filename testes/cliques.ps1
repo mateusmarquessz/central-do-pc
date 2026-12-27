@@ -13,6 +13,7 @@ Initialize-App
 New-JanelaPrincipal
 $Autoteste = ''
 $ui = $script:UI; $f = $ui.Form
+$script:UrlAtualizacao = 'file:///nada'   # não vai à internet procurar versão nova
 $f.Show()
 try {
     Bombear { $script:Escaneamento -and -not $script:Tarefas.Count -and -not $script:Pendentes.Count } 60
@@ -23,6 +24,7 @@ try {
     function Start-Process { $script:abriu += ($args -join ' ') }
     function Start-Operacoes { $script:mudou += 'operações' }; function Start-Elevado { $script:mudou += 'administrador'; $false }; function Invoke-Operacoes { $script:mudou += 'operações' }
     function Start-TesteInternet($Completo) { $script:abriu += "internet $Completo" }   # tem teste próprio, e o completo gasta dados
+    function Start-TesteRam($Segundos) { $script:abriu += "ram $Segundos" }; function Start-BuscaVersao { $script:abriu += 'versão nova' }   # têm teste próprio
     function Start-VerificacaoWU { $script:abriu += 'windows update' }                 # tem teste próprio
 
     '1) comparar valores diferentes'

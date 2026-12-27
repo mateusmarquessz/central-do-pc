@@ -7,5 +7,6 @@ function Add-TelaLog {
     $ui.CaixaLog.Dock = 'Fill'; $ui.CaixaLog.BackColor = $T::Cartao; $ui.CaixaLog.ForeColor = $T::Texto; $ui.CaixaLog.Font = New-Object System.Drawing.Font('Consolas', 9.5)
     $ui.CaixaLog.Add_HandleCreated({ [CentralDoPC.Tema]::Rolagem($this) })
     $bPas = New-Botao 'Abrir a pasta de relatórios' { Invoke-Seguro { Start-Process explorer.exe $script:PastaBase } }
-    [void](& $novaAba 'Histórico' 'Tudo o que o app verificou e mudou nesta sessão. As sessões anteriores e os relatórios ficam na pasta de relatórios.' (& $emoldurar $ui.CaixaLog) @($bPas))
+    $bVer = New-Botao 'Procurar versão nova do app' { Invoke-Seguro { Start-BuscaVersao -Avisar } }
+    [void](& $novaAba 'Histórico' 'Tudo o que o app verificou e mudou nesta sessão. As sessões anteriores e os relatórios ficam na pasta de relatórios.' (& $emoldurar $ui.CaixaLog) @($bPas, $bVer))
 }

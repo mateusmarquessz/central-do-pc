@@ -3,19 +3,30 @@
 $cv  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion'
 $pol = 'HKLM:\SOFTWARE\Policies\Microsoft'
 
+# O painel de notícias da barra de tarefas: Widgets no Windows 11, Notícias e interesses no 10.
+# O UCPD, uma proteção do Windows, recusa esta mudança vinda de scripts, mesmo com administrador. Com ele ligado, quem muda é a pessoa, no próprio Windows.
+$script:Noticias = @(
+    [pscustomobject]@{ Id = 'widgets'; Grupo = 'Segundo plano'; Nome = 'Desligar os Widgets'
+        Faz = 'Desativa o painel de notícias e clima, que roda sobre o Edge em segundo plano.'
+        Ganho = 'Médio'; Efeito = 'O painel de Widgets some da barra de tarefas.'; Rec = { $true }
+        Protecao = 'UCPD'; Tela = 'ms-settings:taskbar'; Conferir = (New-AcaoReg "$cv\Explorer\Advanced" 'TaskbarDa' 0)
+        PelaTela = 'O Windows só deixa mudar na tela dele. Dê duplo clique aqui e, em Itens da barra de tarefas, desligue Widgets.'
+        Acoes = @(New-AcaoReg "$pol\Dsh" 'AllowNewsAndInterests' 0) }
+    [pscustomobject]@{ Id = 'noticias'; Grupo = 'Segundo plano'; Nome = 'Desligar Notícias e interesses'
+        Faz = 'Desativa o painel de notícias e clima da barra de tarefas, que baixa conteúdo o tempo todo.'
+        Ganho = 'Médio'; Efeito = 'O clima e as notícias somem da barra de tarefas.'; Rec = { $true }
+        Protecao = 'UCPD'; Tela = ''; Conferir = (New-AcaoReg "$cv\Feeds" 'ShellFeedsTaskbarViewMode' 2)
+        PelaTela = 'O Windows só deixa mudar nele. Clique com o botão direito na barra de tarefas > Notícias e interesses > Desativar.'
+        Acoes = @(New-AcaoReg "$pol\Windows\Windows Feeds" 'EnableFeeds' 0) }
+)
+
 # Rec = vem marcado como recomendado? Recebe a análise do PC, para adaptar aos componentes.
 $script:Catalogo = @(
     [pscustomobject]@{ Id = 'buscaweb'; Grupo = 'Segundo plano'; Nome = 'Tirar resultados da internet da busca do Iniciar'
         Faz = 'A busca do menu Iniciar passa a procurar só no seu PC, sem carregar páginas do Bing junto.'
         Ganho = 'Médio'; Efeito = 'Pesquisar algo da web no Iniciar deixa de funcionar; use o navegador.'; Rec = { $true }
         Acoes = @(New-AcaoReg 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' 1) }
-    [pscustomobject]@{ Id = 'widgets'; Grupo = 'Segundo plano'; Nome = 'Desligar os Widgets'
-        Faz = 'Desativa o painel de notícias e clima, que roda sobre o Edge em segundo plano.'
-        Ganho = 'Médio'; Efeito = 'O painel de Widgets some da barra de tarefas.'; Rec = { $true }
-        # O UCPD, uma proteção do Windows, recusa esta mudança vinda de scripts, mesmo com administrador. Com ele ligado, quem muda é a pessoa, na tela do Windows.
-        Protecao = 'UCPD'; Tela = 'ms-settings:taskbar'; Conferir = (New-AcaoReg "$cv\Explorer\Advanced" 'TaskbarDa' 0)
-        PelaTela = 'O Windows só deixa mudar na tela dele. Dê duplo clique aqui e, em Itens da barra de tarefas, desligue Widgets.'
-        Acoes = @(New-AcaoReg "$pol\Dsh" 'AllowNewsAndInterests' 0) }
+    $script:Noticias[[int]$script:Win10]
     [pscustomobject]@{ Id = 'edge'; Grupo = 'Segundo plano'; Nome = 'Impedir o Edge de rodar sem estar aberto'
         Faz = 'Desliga o pré-carregamento do Edge no início e faz ele fechar de verdade quando você fecha.'
         Ganho = 'Médio'; Efeito = 'O Edge abre um pouco mais devagar e mostra "gerenciado pela organização".'; Rec = { $true }

@@ -149,7 +149,7 @@ function Add-TelaLimpeza {
     $bLim = New-Botao 'Limpar marcados...' { Invoke-Seguro { Invoke-Limpeza } } -Principal
     $bMdL = New-Botao 'Medir de novo' { Invoke-Seguro { Start-ListaLimpeza } }
     $bLix = New-Botao 'Ver a Lixeira' { Invoke-Seguro { Start-Process explorer.exe 'shell:RecycleBinFolder' } }
-    $bWin = New-Botao 'Limpeza do próprio Windows' { Invoke-Seguro { Start-Process 'ms-settings:storagerecommendations' } }
+    $bWin = New-Botao 'Limpeza do próprio Windows' { Invoke-Seguro { Start-Process $(if ($script:Win10) { 'ms-settings:storagesense' } else { 'ms-settings:storagerecommendations' }) } }
     $ui.GradeLimpeza.Contador = $bLim; $ui.GradeLimpeza.Vazio = 'Medindo...'
     [void](& $novaAba 'Dá para limpar' ('Libera espaço, mas não deixa o PC mais rápido, a não ser que o disco esteja quase cheio. ' +
         'Sobras de atualizações do Windows exigem administrador e ficam no botão Limpeza do próprio Windows.') (& $comResumo $ui.GradeLimpeza $ui.ResumoLimpeza) @($bLim, $bMdL, $bLix, $bWin) $limpas)

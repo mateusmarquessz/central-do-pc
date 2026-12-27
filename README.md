@@ -4,7 +4,7 @@ Um app só para cuidar do computador: mostra o que ele tem por dentro, deixa o W
 
 ### [⬇ Baixar o instalador](https://github.com/mateusmarquessz/central-do-pc/raw/main/Instalar%20Central%20do%20PC.exe)
 
-Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
+Para Windows 11 e Windows 10 de 64 bits. É um arquivo só, com o app inteiro dentro.
 
 ![Tela Análise do PC, com a situação de cada componente](imagens/analise.png)
 
@@ -22,7 +22,7 @@ Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
 - [As telas](#as-telas)
   - Dia a dia: [Análise do PC](#análise-do-pc) · [Monitor](#monitor) · [Modo Jogo](#modo-jogo) · [Internet](#internet)
   - Melhorar o PC: [Otimizações](#otimizações) · [Inicialização](#inicialização) · [Limpeza](#limpeza) · [Aplicativos do Windows](#aplicativos-do-windows) · [Drivers](#drivers)
-  - Acompanhar: [Saúde do PC](#saúde-do-pc) · [Antes e depois](#antes-e-depois) · [Desfazer](#desfazer) · [Histórico](#histórico)
+  - Acompanhar: [Saúde do PC](#saúde-do-pc) · [Teste de RAM](#teste-de-ram) · [Antes e depois](#antes-e-depois) · [Desfazer](#desfazer) · [Histórico](#histórico)
 - [Aparência](#aparência)
 - [O que ele não faz, de propósito](#o-que-ele-não-faz-de-propósito)
 - [Perguntas comuns](#perguntas-comuns)
@@ -42,6 +42,7 @@ Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
 | Tirar apps que vieram com o Windows | [Aplicativos do Windows](#aplicativos-do-windows) |
 | Atualizar drivers com segurança | [Drivers](#drivers) |
 | Ver o desgaste do SSD e os erros do Windows | [Saúde do PC](#saúde-do-pc) |
+| Descobrir se a memória está com defeito | [Teste de RAM](#teste-de-ram) |
 | Provar se as mudanças valeram a pena | [Antes e depois](#antes-e-depois) |
 | Voltar atrás | [Desfazer](#desfazer) |
 
@@ -56,7 +57,7 @@ Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
 | ![Etapa de boas-vindas do instalador](imagens/instalador_1_inicio.png) | ![Etapa que confere os requisitos](imagens/instalador_2_requisitos.png) |
 | ![Etapa para escolher a pasta](imagens/instalador_3_pasta.png) | ![Etapa para escolher os atalhos](imagens/instalador_4_opcoes.png) |
 
-- **Atualizar**: baixe o instalador novo e abra. Ele acha a versão antiga e atualiza na mesma pasta.
+- **Atualizar**: quando sai uma versão nova, o app avisa ao abrir. Clique em **Ver novidades e atualizar**. Quem tem a versão 3.1 ou mais antiga precisa baixar o instalador novo uma vez; ele atualiza na mesma pasta.
 - **Desinstalar**: Configurações > Aplicativos > Aplicativos instalados > **Central do PC**. Os ajustes feitos no Windows continuam; para voltar atrás, use a tela **Desfazer** antes.
 - **Usar sem instalar**: baixe o projeto inteiro em **Code > Download ZIP**, extraia e abra o **Iniciar Central do PC.cmd**. Serve também se o Windows bloquear o instalador sem dar opção.
 
@@ -65,7 +66,7 @@ Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
 
 | Precisa ter | Para quê |
 | --- | --- |
-| Windows 11 de 64 bits | É onde o app foi feito e testado. No Windows 10 (1809 ou mais novo) deve funcionar, mas não foi testado |
+| Windows 11 ou 10 (versão 1809 ou mais nova), de 64 bits | O instalador é o mesmo, e o app se adapta. Ele foi testado num PC com Windows 11; a parte do Windows 10, só em simulação |
 | Windows PowerShell 5.1 e .NET Framework 4.7.2 | Fazem o app rodar e desenham as janelas. Já vêm no Windows |
 | Informações do sistema (WMI) | É de onde vem a análise do PC |
 | Windows Update e internet | Só para procurar e instalar drivers |
@@ -74,6 +75,10 @@ Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
 Processador AMD ou Intel e placa de vídeo de qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac e Linux, nem foi testado em PC com processador ARM.
 
 </details>
+
+![Faixa no alto do app avisando que saiu uma versão nova](imagens/atualizacao.png)
+
+O que mudou em cada versão está em [Novidades](NOVIDADES.md).
 
 ## As telas
 
@@ -163,7 +168,7 @@ Antes de aplicar, o app mostra o resumo do que vai mudar:
 
 </details>
 
-**Por que os Widgets aparecem como "Pelo Windows"?** O Windows 11 protege esse ajuste e não deixa outros programas mudarem. Dê duplo clique na linha: o app abre a tela certa, e você desliga **Widgets** ali. Na volta, ele confere e marca como já aplicado.
+**Por que os Widgets aparecem como "Pelo Windows"?** O Windows 11 protege esse ajuste e não deixa outros programas mudarem. Dê duplo clique na linha: o app abre a tela certa, e você desliga **Widgets** ali. Na volta, ele confere e marca como já aplicado. No Windows 10, no lugar dos Widgets aparece **Notícias e interesses**, que você desliga pelo botão direito na barra de tarefas.
 
 ### Inicialização
 
@@ -223,6 +228,17 @@ O desgaste dos discos e o que o Windows registrou nos últimos 30 dias. O app s�
 - **Desligamentos inesperados**: toda vez que o Windows não foi encerrado, por falta de luz, travamento ou botão segurado.
 - **Erros**: telas azuis, hardware, disco, placa de vídeo, programas que travaram e atualizações que falharam.
 
+### Teste de RAM
+
+Procura defeito na memória, causa comum de tela azul, travamento e desligamento sozinho.
+
+![Tela Teste de RAM, com o resultado do teste](imagens/teste_ram.png)
+
+- **Testar 1 minuto** ou **10 minutos**: grava valores na memória livre, lê de volta e confere. Dá para usar o PC, e seus arquivos não são tocados.
+- O app só alcança a memória que está livre, e mostra quanto testou. Fechar programas antes aumenta essa parte.
+- **Teste completo do Windows**: testa a memória inteira, mas precisa reiniciar. Depois, a tela mostra o resultado.
+- Se achar erro, a tela diz o que fazer, passo a passo.
+
 ### Antes e depois
 
 Mostra se as mudanças valeram a pena.
@@ -274,6 +290,10 @@ O tema claro ou escuro é o do Windows, e o botão ☰ recolhe o menu e deixa s�
 
 **A consulta ao Windows Update deu erro.** Confira a internet e se o serviço **Windows Update** está ativo (Win+R > `services.msc`).
 
+**O app usa a internet para quê?** Ao abrir, ele lê um arquivo aqui do GitHub para saber se saiu versão nova. O GitHub vê só o endereço da sua conexão, como qualquer site. Fora isso, só quando você testa a internet ou procura drivers.
+
+**Tenho o Windows 10. Vale a pena?** O app funciona igual, mas o suporte normal do Windows 10 acabou em outubro de 2025. Para receber correções de segurança até outubro de 2027, inscreva o PC no programa ESU, no Windows Update. A tela Análise do PC lembra disso.
+
 **Onde ficam os arquivos do app?** Em `Documentos\CentralDoPC`: preferências, registros, relatórios e a pasta `Backup`. Não apague a `Backup`: é ela que permite desfazer os ajustes. Se for formatar, saiba que ela só serve para o Windows atual.
 
 ## Para quem quer mexer no código
@@ -289,6 +309,7 @@ O app é feito em PowerShell, com as janelas em Windows Forms e algumas partes e
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
 | `testes` | Conferem o app usando pastas, programas e chaves de mentira |
+| `NOVIDADES.md` | O que mudou em cada versão. O `criar.ps1` monta com ele o `versao.json`, que o app lê para avisar |
 | `imagens` | As imagens desta página |
 
 Para criar uma função nova:
@@ -302,8 +323,10 @@ Para criar uma função nova:
    powershell -ExecutionPolicy Bypass -File testes\rodar.ps1
    ```
 
-5. Aumente a versão em `CentralDoPC.ps1` e gere o instalador de novo:
+5. Aumente a versão em `CentralDoPC.ps1`, escreva o que mudou em `NOVIDADES.md` e gere o instalador de novo:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File instalador\criar.ps1
    ```
+
+   Envie juntos o `.exe` e o `versao.json`: é assim que quem já instalou recebe o aviso.

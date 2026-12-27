@@ -51,7 +51,7 @@ $script:BlocoEscaneamento = {
         VersaoBIOS      = ConvertTo-TextoLimpo $bios.SMBIOSBIOSVersion
         DataBIOS        = $bios.ReleaseDate
         Processador     = ConvertTo-TextoLimpo $cpu.Name
-        Windows         = ('{0} {1} (build {2}.{3})' -f (ConvertTo-TextoLimpo $os.Caption), (ConvertTo-TextoLimpo $cv.DisplayVersion), $os.BuildNumber, $cv.UBR)
+        Windows         = ('{0} {1} (build {2}.{3})' -f (ConvertTo-TextoLimpo $os.Caption), (ConvertTo-TextoLimpo $(if ($cv.DisplayVersion) { $cv.DisplayVersion } else { $cv.ReleaseId })), $os.BuildNumber, $cv.UBR)
     }
 
     # ---- Drivers instalados ----

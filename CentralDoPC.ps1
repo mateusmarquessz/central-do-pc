@@ -9,6 +9,7 @@
     - Monitor: uso do processador, da memória e da placa de vídeo ao vivo, com as temperaturas e os máximos.
       Avisa com som e um quadro no canto da tela se algo ficar muito quente.
     - Internet: ping, perda de pacotes e velocidade, e se o problema está em casa ou no provedor.
+    - Teste de RAM: procura defeito na memória livre e abre o teste completo do Windows.
     - Saúde do PC: desgaste dos discos e erros que o Windows registrou nos últimos 30 dias.
     - Antes e depois: mede o PC antes e depois das mudanças e mostra a diferença.
     - Limpeza: apaga sobras conhecidas, só as que você marcar, e mostra as pastas e os arquivos que mais ocupam o disco.
@@ -18,6 +19,7 @@
       só a ferramenta/site oficial de cada fabricante.
     - Remove aplicativos que vieram com o Windows (só os que você marcar).
     - Guarda o valor ORIGINAL de tudo antes de mudar; a aba "Desfazer" devolve como estava.
+    - Avisa quando sai uma versão nova e baixa o instalador, só se você confirmar.
     - Nunca mexe em antivírus, firewall, UAC, Windows Update ou integridade de memória.
 
     Roda SEM administrador. A permissão (UAC) só é pedida ao aplicar um ajuste que precise dela;
@@ -43,7 +45,7 @@ $ErrorActionPreference = 'Stop'
 $script:CaminhoScript = $PSCommandPath
 $script:PastaApp      = $PSScriptRoot
 $script:NomeApp       = 'Central do PC'
-$script:VersaoApp     = '3.1'
+$script:VersaoApp     = '3.2'
 $script:ArquivoLog    = $null
 $script:ModoElevado   = [bool]$ArquivoTarefa
 $script:LinhasElevado = New-Object System.Collections.Generic.List[object]
@@ -62,8 +64,8 @@ $script:UI            = $null
 $script:Modulos = @(
     'nucleo\comum', 'nucleo\preferencias', 'nucleo\ponto_restauracao', 'nucleo\segundo_plano', 'nucleo\acoes', 'nucleo\backup', 'nucleo\operacoes', 'nucleo\administrador', 'nucleo\inicio'
     'visual\tema', 'visual\grafico', 'visual\aviso', 'visual\dialogos', 'visual\componentes'
-    'recursos\catalogo', 'recursos\analise', 'recursos\aplicativos', 'recursos\drivers_fontes', 'recursos\drivers_consulta', 'recursos\drivers_instalar', 'recursos\modo_jogo', 'recursos\monitor', 'recursos\sensores', 'recursos\aviso_temperatura', 'recursos\saude', 'recursos\internet', 'recursos\medicoes', 'recursos\limpeza', 'recursos\espaco', 'recursos\relatorio', 'recursos\autoteste'
-    'telas\analise', 'telas\modo_jogo', 'telas\monitor', 'telas\internet', 'telas\saude', 'telas\medicoes', 'telas\limpeza', 'telas\otimizacoes', 'telas\inicializacao', 'telas\aplicativos', 'telas\drivers', 'telas\desfazer', 'telas\log', 'telas\janela'
+    'recursos\catalogo', 'recursos\analise', 'recursos\aplicativos', 'recursos\drivers_fontes', 'recursos\drivers_consulta', 'recursos\drivers_instalar', 'recursos\modo_jogo', 'recursos\monitor', 'recursos\sensores', 'recursos\aviso_temperatura', 'recursos\saude', 'recursos\internet', 'recursos\ram', 'recursos\atualizacao', 'recursos\medicoes', 'recursos\limpeza', 'recursos\espaco', 'recursos\relatorio', 'recursos\autoteste'
+    'telas\analise', 'telas\modo_jogo', 'telas\monitor', 'telas\internet', 'telas\saude', 'telas\ram', 'telas\atualizacao', 'telas\medicoes', 'telas\limpeza', 'telas\otimizacoes', 'telas\inicializacao', 'telas\aplicativos', 'telas\drivers', 'telas\desfazer', 'telas\log', 'telas\janela'
 )
 try { foreach ($moduloAtual in $script:Modulos) { . (Join-Path $PSScriptRoot "src\$moduloAtual.ps1") } }
 catch {

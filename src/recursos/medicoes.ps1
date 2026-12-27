@@ -2,7 +2,7 @@
 
 # Folga = diferença que acontece sozinha de uma medição para outra; até ela, conta como igual.
 $script:Medidas = [ordered]@{
-    Memoria   = @{ T = 'Memória em uso';         G = 0xEEA0; Un = ' GB'; F = '0.0'; Folga = 0.3; Maior = $false }
+    Memoria   = @{ T = 'Memória em uso';         G = $script:GlifoRam; Un = ' GB'; F = '0.0'; Folga = 0.3; Maior = $false }
     Programas = @{ T = 'Programas abertos';      G = 0xECAA; Un = '';    F = '0';   Folga = 0;   Maior = $false }
     Inicio    = @{ T = 'Abrem com o Windows';    G = 0xE7E8; Un = '';    F = '0';   Folga = 0;   Maior = $false }
     Entrada   = @{ T = 'Até a tela de entrada';  G = 0xE916; Un = ' s';  F = '0';   Folga = 3;   Maior = $false }

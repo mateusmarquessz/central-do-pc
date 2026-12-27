@@ -34,7 +34,9 @@ function Update-GradeOtim {
 # Ajuste que o Windows protege: abre a tela certa dele, e a pessoa muda lá.
 function Open-TelaOtim {
     $r = $script:UI.GradeOtim.CurrentRow
-    if ($r -and $r.Tag -and $r.Tag.Situacao -eq 'Pelo Windows') { Write-Log "Abrindo a tela do Windows: $($r.Tag.Item.Nome)."; Start-Process $r.Tag.Item.Tela }
+    if (-not $r -or -not $r.Tag -or $r.Tag.Situacao -ne 'Pelo Windows') { return }
+    if (-not $r.Tag.Item.Tela) { [void](Show-Mensagem "$($r.Tag.Item.Nome)`n`n$($r.Tag.Item.PelaTela)"); return }
+    Write-Log "Abrindo a tela do Windows: $($r.Tag.Item.Nome)."; Start-Process $r.Tag.Item.Tela
 }
 
 # Na volta para o app, confere só esses ajustes. As outras linhas ficam como a pessoa marcou.

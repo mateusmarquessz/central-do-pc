@@ -79,7 +79,7 @@ function Get-ParecerSaude($s) {
             elseif ($m.Usado -ge 90) { 'Atencao', "$vida Planeje a troca e mantenha uma cópia dos seus arquivos." }
             elseif ($d.Windows -ne 'Healthy' -and $m.Usado -lt 0) { 'NaoVerificado', 'Este disco não informa a saúde dele.' }
             else { 'EmDia', $vida }
-        & $add $nome ($partes -join ', ') $nivel $texto 'ms-settings:disksandvolumes'
+        & $add $nome ($partes -join ', ') $nivel $texto $(if ($script:Win10) { 'ms-settings:storagesense' } else { 'ms-settings:disksandvolumes' })
     }
 
     if ($s.Falhas -contains 'Queda') { & $semLer 'Desligamentos inesperados' }
@@ -89,13 +89,13 @@ function Get-ParecerSaude($s) {
         if ($azuis) { & $add 'Telas azuis' "$(Format-Vezes $azuis.Count), $(& $quando $azuis)" 'Desatualizado' 'O Windows parou por um erro grave. As causas mais comuns são driver, memória RAM e overclock. Comece atualizando os drivers.' 'aba:AbaDrivers' }
         else { & $add 'Telas azuis' $nada.Replace('Nenhum', 'Nenhuma') 'EmDia' 'O Windows não parou por erro grave.' }
         $dias = @($quedas | ForEach-Object { $_.Quando.Date } | Select-Object -Unique).Count
-        if ($quedas) { & $add 'Desligamentos inesperados' "$(Format-Vezes $quedas.Count) em $dias dia$(if ($dias -ne 1) { 's' }), $(& $quando $quedas)" $(if ($dias -ge 3) { 'Desatualizado' } else { 'Atencao' }) 'O PC desligou sem encerrar o Windows. Acontece quando falta luz, quando ele trava ou quando se segura o botão de ligar. Se não foi nada disso, desconfie da fonte ou de aquecimento.' $conf }
+        if ($quedas) { & $add 'Desligamentos inesperados' "$(Format-Vezes $quedas.Count) em $dias dia$(if ($dias -ne 1) { 's' }), $(& $quando $quedas)" $(if ($dias -ge 3) { 'Desatualizado' } else { 'Atencao' }) 'O PC desligou sem encerrar o Windows. Acontece quando falta luz, quando ele trava ou quando se segura o botão de ligar. Se não foi nada disso, desconfie da memória, da fonte ou de aquecimento. A tela Teste de RAM ajuda a tirar a dúvida.' $conf }
         else { & $add 'Desligamentos inesperados' $nada 'EmDia' 'O PC sempre desligou do jeito certo.' }
     }
     if ($s.Falhas -contains 'Hardware') { & $semLer 'Erros de hardware' }
     else {
         $l = @(& $de 'Hardware'); $graves = @($l | Where-Object Id -in 18, 20)
-        if ($l) { & $add 'Erros de hardware' "$(Format-Vezes $l.Count), $(& $quando $l)" $(if ($graves) { 'Desatualizado' } else { 'Atencao' }) $(if ($graves) { 'Uma peça falhou de verdade. Desfaça qualquer overclock (inclusive o perfil da memória) e veja a temperatura; se continuar, leve a uma assistência.' } else { 'O PC corrigiu sozinho, mas uma peça está errando. Se tiver overclock, desfaça e veja se para.' }) $conf }
+        if ($l) { & $add 'Erros de hardware' "$(Format-Vezes $l.Count), $(& $quando $l)" $(if ($graves) { 'Desatualizado' } else { 'Atencao' }) $(if ($graves) { 'Uma peça falhou de verdade. Desfaça qualquer overclock (inclusive o perfil da memória) e veja a temperatura; se continuar, leve a uma assistência.' } else { 'O PC corrigiu sozinho, mas uma peça está errando. Se tiver overclock, desfaça e veja se para.' }) 'aba:AbaRam' }
         else { & $add 'Erros de hardware' $nada 'EmDia' 'Processador, memória e placas não acusaram erro.' }
     }
     if ($s.Falhas -contains 'Disco') { & $semLer 'Erros de disco' }

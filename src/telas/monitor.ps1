@@ -107,7 +107,7 @@ function Add-TelaMonitor {
     $linhas = New-Object System.Windows.Forms.TableLayoutPanel
     $linhas.Dock = 'Fill'; $linhas.ColumnCount = 1; $linhas.RowCount = 2
     $n = 0
-    foreach ($linha in @(@('Cpu', 'Processador', 0xE950, '%'), @('Ram', 'Memória RAM', 0xEEA0, '%'), @('Gpu', 'Placa de vídeo', 0xE7F4, '%')),
+    foreach ($linha in @(@('Cpu', 'Processador', 0xE950, '%'), @('Ram', 'Memória RAM', $script:GlifoRam, '%'), @('Gpu', 'Placa de vídeo', 0xE7F4, '%')),
                        @(@('Temp', 'Placa de vídeo: temperatura', 0xE9CA, '°C'), @('TempDisco', 'SSD: temperatura', 0xE9CA, '°C'), @('TempSistema', 'Placa-mãe: temperatura', 0xE9CA, '°C'))) {
         $tres = New-Object System.Windows.Forms.TableLayoutPanel
         $tres.Dock = 'Fill'; $tres.ColumnCount = 3; $tres.RowCount = 1; $tres.Margin = & $margem 0 $(if ($n) { 6 } else { 0 }) 0 $(if ($n) { 0 } else { 6 })

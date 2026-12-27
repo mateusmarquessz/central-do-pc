@@ -15,6 +15,9 @@ function Rodar([string]$exe, [string]$extra) {
 }
 function Args-Atalho($a) { (New-Object -ComObject WScript.Shell).CreateShortcut($a).Arguments }
 $entregue = "$raiz\Instalar Central do PC.exe"; $exe = "$Pasta\Instalar 1.exe"; $novo = "$Pasta\Instalar 2.exe"
+# O app pode estar instalado de verdade neste PC: compara antes e depois.
+$programas = { @(Get-ChildItem $env:ProgramFiles | Where-Object { $_.Name -in 'CentralDoPC', 'Central do PC' -or $_.Name -like 'teste_*.tmp' } | ForEach-Object { $_.Name; Get-ChildItem $_.FullName -Recurse -File | ForEach-Object { "$($_.FullName) $($_.Length) $($_.LastWriteTimeUtc.Ticks)" } }) -join '|' }
+$antesProgramas = & $programas
 try {
     '1) o .exe'
     Copy-Item -LiteralPath $entregue $exe
@@ -71,7 +74,7 @@ try {
         Check "recusa $(if ($x[0].Length -gt 60) { 'caminho enorme' } else { $x[0] })" ((& $semdest "/destino `"$($x[0].TrimEnd('\') + $(if ($x[0].Length -eq 3) { '\.' }))`"") -eq 1 -and $script:texto -like $x[1])
     }
     Check 'sem escolher pasta, sugere Arquivos de Programas' ((& $semdest '') -eq 1 -and $script:texto -like "*$env:ProgramFiles\Central do PC*permissão de administrador*")
-    Check 'nada ficou em Arquivos de Programas' (-not (Test-Path "$env:ProgramFiles\CentralDoPC") -and -not (Test-Path "$env:ProgramFiles\Central do PC") -and -not (Get-ChildItem $env:ProgramFiles -Filter 'teste_*.tmp'))
+    Check 'nada mudou em Arquivos de Programas' ((& $programas) -eq $antesProgramas)
 
     '8) telas'
     foreach ($t in @('escuro', 'telas'), @('claro', 'telas_claro')) { $p = Start-Process $exe -PassThru -ArgumentList "/destino `"$dest`" /chave $chave /mesa `"$mesa`" /menu `"$menu`" /tema $($t[0]) /fotos `"$Pasta\$($t[1])`""; [void]$p.Handle; [void]$p.WaitForExit(30000) }

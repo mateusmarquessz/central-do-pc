@@ -13,7 +13,7 @@ function New-JanelaPrincipal {
     $form.Font = $T::Normal; $form.BackColor = $T::Fundo; $form.ForeColor = $T::Texto
     $area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
     $form.Size = New-Object System.Drawing.Size([math]::Min((& $px 1360), $area.Width), [math]::Min((& $px 860), $area.Height))
-    $form.MinimumSize = New-Object System.Drawing.Size([math]::Min((& $px 1100), $area.Width), [math]::Min((& $px 700), $area.Height))
+    $form.MinimumSize = New-Object System.Drawing.Size([math]::Min((& $px 1100), $area.Width), [math]::Min((& $px 736), $area.Height))
     $form.StartPosition = 'CenterScreen'
     if ($Autoteste) { $form.StartPosition = 'Manual'; $form.Location = New-Object System.Drawing.Point(-20000, -20000); $form.ShowInTaskbar = $false }
     try { $form.Icon = New-Object System.Drawing.Icon (Join-Path $script:PastaApp 'src\visual\central.ico') } catch { }
@@ -40,7 +40,7 @@ function New-JanelaPrincipal {
 
     $abas = New-Object CentralDoPC.Paginas
     $ui.Abas = $abas
-    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Internet' = 0xE774; 'Saúde do PC' = 0xE95E; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
+    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Internet' = 0xE774; 'Saúde do PC' = 0xE95E; 'Teste de RAM' = $script:GlifoRam; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
     # Cada página: título e explicação em cima, conteúdo no meio, botões embaixo.
     $novaAba = {
         param($titulo, $texto, $conteudo, $botoes, $onde = $abas)
@@ -109,6 +109,7 @@ function New-JanelaPrincipal {
     . Add-TelaDrivers
     & $secao 'Acompanhar'
     . Add-TelaSaude
+    . Add-TelaRam
     . Add-TelaMedicoes
     . Add-TelaDesfazer
     . Add-TelaLog
@@ -122,10 +123,11 @@ function New-JanelaPrincipal {
     $ui.Progresso.Dock = 'Fill'; $ui.Progresso.Margin = & $margem 10 2 10 2; $ui.Progresso.Visible = $false
     & $addLado $ui.Progresso 'Absolute' (& $px 8)
 
-    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp, $bArq, $bNet, $bPin, $bSau))
+    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp, $bArq, $bNet, $bPin, $bSau, $bRam, $bRa2))
     $ui.Nav[0].Selecionado = $true
     Set-MenuRecolhido $script:Preferencias.MenuRecolhido
-    $form.Controls.Add($abas); $form.Controls.Add($lado)
+    . Add-FaixaVersao
+    $form.Controls.Add($abas); $form.Controls.Add($ui.FaixaVersao); $form.Controls.Add($lado)
     $ui.Relogio = New-Object System.Windows.Forms.Timer
     $ui.Relogio.Interval = 300
     $ui.Relogio.Add_Tick({ Invoke-Relogio })
@@ -134,7 +136,7 @@ function New-JanelaPrincipal {
     $ui.RelogioTelas.Interval = 15
     $ui.RelogioTelas.Add_Tick({ if ($script:Pendentes.Count) { Invoke-Seguro { Complete-Pendentes $script:Pendentes[0] -UmPedaco } } else { $script:UI.RelogioTelas.Stop() } })
     $form.Add_FormClosed({ $script:UI.RelogioTelas.Stop() })
-    $form.Add_Shown({ $script:UI.Relogio.Start(); Start-PreparoMonitor; $script:UI.RelogioMonitor.Start(); Invoke-Seguro { Import-Backup; Import-ModoJogo; Import-Medicoes; Update-Medicoes; Start-Analise } })
+    $form.Add_Shown({ $script:UI.Relogio.Start(); Start-PreparoMonitor; $script:UI.RelogioMonitor.Start(); Invoke-Seguro { Import-Backup; Import-ModoJogo; Import-Medicoes; Update-Medicoes; Start-Analise; if (-not $Autoteste) { Start-BuscaVersao } } })
     $form.Add_FormClosing({
         param($s, $e)
         if ($script:Elevado) { [void](Show-Mensagem 'Aguarde a janela de administrador terminar antes de fechar.' 'Warning'); $e.Cancel = $true }

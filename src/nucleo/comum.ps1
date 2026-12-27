@@ -1,5 +1,10 @@
 ﻿# Registro do que acontece (log) e conversão de datas.
 
+# Windows 10 ou 11? Os dois se apresentam como versão 10; o que muda é o número da compilação.
+if (-not $script:BuildWindows) { $script:BuildWindows = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuildNumber }
+$script:Win10 = $script:BuildWindows -lt 22000
+$script:GlifoRam = if ($script:Win10) { 0xE964 } else { 0xEEA0 }   # este ícone não existe na fonte do Windows 10
+
 function Write-Log {
     param(
         [string[]]$Mensagem,   # várias de uma vez são gravadas juntas, o que é bem mais rápido

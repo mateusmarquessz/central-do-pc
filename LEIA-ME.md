@@ -7,7 +7,7 @@ Usa o PowerShell que já vem no Windows.
 
 | Precisa ter | Para quê |
 | --- | --- |
-| Windows 11 de 64 bits | É onde o app foi feito e testado. No Windows 10 (1809 ou mais novo) deve funcionar, mas não foi testado |
+| Windows 11 ou 10 (versão 1809 ou mais nova), de 64 bits | O instalador é o mesmo, e o app se adapta. Ele foi testado num PC com Windows 11; a parte do Windows 10, só em simulação |
 | Windows PowerShell 5.1 e .NET Framework 4.7.2 | Fazem o app rodar e desenham as janelas. Já vêm no Windows |
 | Informações do sistema (WMI) | É de onde vem a análise do PC |
 | Windows Update e internet | Só para procurar e instalar drivers |
@@ -26,8 +26,9 @@ qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac 
 3. Depois pode apagar o instalador. Se você não mudar a pasta, o app fica em `C:\Program Files\Central do PC`, para
    todos os usuários do PC. Numa pasta sua, fica só para o seu usuário e não pede permissão.
 
-- **Atualizar**: baixe o instalador novo e abra. Ele acha a versão antiga e atualiza na mesma pasta. Para mudar de
-  pasta, desinstale antes.
+- **Atualizar**: quando sai uma versão nova, uma faixa aparece no alto do app. **Ver novidades e atualizar** baixa o instalador,
+  confere e abre; ele atualiza na mesma pasta. Para procurar na hora, use o botão na tela **Histórico**. Para mudar de pasta,
+  desinstale antes. Ao abrir, o app lê um arquivo no GitHub para saber se há versão nova; o GitHub vê só o endereço da conexão.
 - **Desinstalar**: Configurações > Aplicativos > Aplicativos instalados > **Central do PC**. Os ajustes feitos no Windows
   continuam; se quiser voltar atrás, use a tela **Desfazer** antes.
 - **O Windows bloqueou sem dar opção?** É o Controle Inteligente de Aplicativos, que barra programas sem assinatura paga.
@@ -98,6 +99,13 @@ hardware, de disco e da placa de vídeo, programas que travaram e atualizações
 - **Desligamento inesperado** é todo aquele em que o Windows não foi encerrado: falta de luz, travamento ou botão segurado.
 - O desgaste aparece em SSDs NVMe. Nos outros discos vale o que o Windows diz.
 
+## Teste de RAM
+
+Procura defeito na memória, causa comum de tela azul, travamento e desligamento sozinho. **Testar 1 minuto** ou **10 minutos**
+grava valores na memória livre, lê de volta e confere, sem tocar nos seus arquivos. O app mostra quanto conseguiu testar: o que
+está em uso ele não alcança. O **Teste completo do Windows** testa a memória inteira, mas precisa reiniciar; depois, a tela
+mostra o resultado. Se houver erro, ela diz o que fazer.
+
 ## Antes e depois
 
 Mostra se as mudanças valeram a pena. Para a comparação ser justa, meça sempre do mesmo jeito:
@@ -144,6 +152,7 @@ Intel, Realtek e os fabricantes de PC não oferecem uma consulta automática con
 
 **Por que os Widgets aparecem como "Pelo Windows"?** O Windows 11 protege esse ajuste e não deixa outros programas mudarem.
 Dê duplo clique na linha: o app abre a tela certa, e você desliga **Widgets** ali.
+No Windows 10, no lugar dos Widgets aparece **Notícias e interesses**, que você desliga pelo botão direito na barra de tarefas.
 
 **Não consegui criar o ponto de restauração.** A Proteção do Sistema deve estar desligada. O app oferece ligar. Para fazer
 na mão: Win+R > `sysdm.cpl` > **Proteção do Sistema** > `C:` > **Configurar** > **Ativar a proteção do sistema**.
@@ -167,7 +176,7 @@ Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido e o aviso de 
 | --- | --- |
 | `src/nucleo` | Base usada por todos: log, administrador, ponto de restauração, aplicar e desfazer |
 | `src/visual` | Cores, botões, tabelas e avisos |
-| `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Internet, Saúde, Antes e depois, Limpeza, relatório |
+| `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Internet, Saúde, Teste de RAM, Antes e depois, Limpeza, relatório |
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
 | `testes` | Conferem tudo com pastas, programas e chaves de mentira |
@@ -177,6 +186,7 @@ A tela mostra e recebe os cliques, o recurso faz o trabalho e o núcleo serve a 
 1. Crie um arquivo em `src/recursos` e outro em `src/telas`, salvos em **UTF-8 com BOM** (sem isso os acentos quebram).
 2. Inclua os dois na lista `$script:Modulos` de `CentralDoPC.ps1`.
 3. Chame a tela em `src/telas/janela.ps1`, junto das outras.
-4. Aumente a versão em `CentralDoPC.ps1` e gere o instalador de novo:
+4. Aumente a versão em `CentralDoPC.ps1`, escreva o que mudou em `NOVIDADES.md` e gere o instalador de novo:
    `powershell -ExecutionPolicy Bypass -File instalador\criar.ps1`
+   Envie juntos o `.exe` e o `versao.json`: é assim que quem já instalou recebe o aviso.
 5. Rode os testes (uns 2 minutos): `powershell -ExecutionPolicy Bypass -File testes\rodar.ps1`

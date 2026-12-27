@@ -8,7 +8,7 @@ function Open-Configuracao($Item) {
 
 # O que aparece na coluna que resolve o item com um clique.
 function Get-RotuloAcao($Item) {
-    if (-not $Item.Url) { '' } elseif ($Item.Url -eq 'aba:AbaInicio') { 'Ver Inicialização' } elseif ($Item.Url -eq 'aba:AbaDrivers') { 'Ver Drivers' } elseif ($Item.Url -eq 'confiabilidade') { 'Ver no Windows' } else { 'Abrir ajuste' }
+    if (-not $Item.Url) { '' } elseif ($Item.Url -eq 'aba:AbaInicio') { 'Ver Inicialização' } elseif ($Item.Url -eq 'aba:AbaDrivers') { 'Ver Drivers' } elseif ($Item.Url -eq 'aba:AbaRam') { 'Testar a RAM' } elseif ($Item.Url -eq 'confiabilidade') { 'Ver no Windows' } else { 'Abrir ajuste' }
 }
 
 # Os quatro cartões do topo da análise.
@@ -67,7 +67,7 @@ function Add-TelaAnalise {
     $cartoes = New-Object System.Windows.Forms.TableLayoutPanel
     $cartoes.Dock = 'Fill'; $cartoes.ColumnCount = 4; $cartoes.RowCount = 1; $cartoes.Margin = & $margem 0 0 0 0
     $i = 0
-    foreach ($c in @('Memória RAM', 0xEEA0), @('Processador', 0xE950), @('Placa de vídeo', 0xE7F4), @('Disco do Windows', 0xEDA2)) {
+    foreach ($c in @('Memória RAM', $script:GlifoRam), @('Processador', 0xE950), @('Placa de vídeo', 0xE7F4), @('Disco do Windows', 0xEDA2)) {
         $x = New-Object CentralDoPC.Cartao
         $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Dock = 'Fill'; $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 0
         $x.Add_Click({ if ($this.Tag) { $script:CartaoClicado = $this.Tag; Invoke-Seguro { Open-Configuracao $script:CartaoClicado } } })

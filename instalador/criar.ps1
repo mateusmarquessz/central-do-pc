@@ -29,6 +29,14 @@ try {
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.IO.Compression.dll "$PSScriptRoot\instalador.cs" "$temp\visual.cs" "$temp\versao.cs"
     if ($LASTEXITCODE) { throw "O instalador não compilou:`n$($erros -join "`n")" }
     Copy-Item -LiteralPath "$temp\pronto.exe" -Destination $Saida -Force
+    # 4. O que o app lê no GitHub para saber que saiu versão nova. As novidades vêm do NOVIDADES.md.
+    if (Test-Path -LiteralPath (Join-Path $Raiz 'NOVIDADES.md')) {
+        $parte = [regex]::Match([System.IO.File]::ReadAllText((Join-Path $Raiz 'NOVIDADES.md')).Replace("`r", ''), "(?ms)^## $([regex]::Escape($versao))\n(.*?)(?=^## |\z)").Groups[1].Value
+        $novas = @([regex]::Matches($parte, '(?m)^- (.+)$') | ForEach-Object { $_.Groups[1].Value })
+        if (-not $novas) { throw "Escreva em NOVIDADES.md o que mudou na versão $versao." }
+        $json = [ordered]@{ Versao = $versao; Sha256 = (Get-FileHash -LiteralPath $Saida -Algorithm SHA256).Hash; Novidades = $novas } | ConvertTo-Json
+        [System.IO.File]::WriteAllText((Join-Path (Split-Path $Saida) 'versao.json'), $json, (New-Object System.Text.UTF8Encoding($false)))
+    }
     "Criado: $Saida (versão $versao, $([int]((Get-Item -LiteralPath $Saida).Length / 1KB)) KB, $(@($arquivos).Count) arquivos)"
 }
 finally { Remove-Item -LiteralPath $temp -Recurse -Force }
