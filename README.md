@@ -1,9 +1,67 @@
 # Central do PC
 
-Um app só para cuidar do PC: analisa os componentes, deixa o Windows mais leve e atualiza os drivers.
-Usa o PowerShell que já vem no Windows.
+Um app só para cuidar do computador: mostra o que ele tem por dentro, deixa o Windows mais leve, atualiza os drivers, vigia a temperatura e acha o que ocupa espaço. Tudo em português, explicando o que cada coisa faz antes de mudar.
 
-## Em que computador funciona
+### [⬇ Baixar o instalador](https://github.com/mateusmarquessz/central-do-pc/raw/main/Instalar%20Central%20do%20PC.exe)
+
+Para Windows 11 de 64 bits. É um arquivo só, com o app inteiro dentro.
+
+![Tela Análise do PC, com a situação de cada componente](imagens/analise.png)
+
+**Como ele funciona**
+
+- **Nada muda sem você confirmar.** O app mostra o que vai fazer e o efeito colateral de cada ajuste.
+- **Dá para voltar atrás.** O valor antigo fica guardado na tela Desfazer, e um ponto de restauração é criado antes de mexer no sistema.
+- **Drivers só de fonte oficial.** Nenhum site de terceiros é usado.
+- **Não mexe na segurança.** Antivírus, firewall e o que os anti-cheats usam ficam como estão.
+
+## Índice
+
+- [O que dá para fazer](#o-que-dá-para-fazer)
+- [Como instalar](#como-instalar)
+- [As telas](#as-telas)
+  - Dia a dia: [Análise do PC](#análise-do-pc) · [Monitor](#monitor) · [Modo Jogo](#modo-jogo) · [Internet](#internet)
+  - Melhorar o PC: [Otimizações](#otimizações) · [Inicialização](#inicialização) · [Limpeza](#limpeza) · [Aplicativos do Windows](#aplicativos-do-windows) · [Drivers](#drivers)
+  - Acompanhar: [Saúde do PC](#saúde-do-pc) · [Antes e depois](#antes-e-depois) · [Desfazer](#desfazer) · [Histórico](#histórico)
+- [Aparência](#aparência)
+- [O que ele não faz, de propósito](#o-que-ele-não-faz-de-propósito)
+- [Perguntas comuns](#perguntas-comuns)
+- [Para quem quer mexer no código](#para-quem-quer-mexer-no-código)
+
+## O que dá para fazer
+
+| Você quer | Tela |
+| --- | --- |
+| Saber se o PC está bem e o que pesa nele | [Análise do PC](#análise-do-pc) |
+| Ver uso e temperatura enquanto joga, com aviso se esquentar | [Monitor](#monitor) |
+| Fechar programas para sobrar memória para o jogo | [Modo Jogo](#modo-jogo) |
+| Descobrir se a internet está ruim em casa ou no provedor | [Internet](#internet) |
+| Deixar o Windows mais leve | [Otimizações](#otimizações) |
+| Escolher o que abre junto com o Windows | [Inicialização](#inicialização) |
+| Liberar espaço e achar o que ocupa o disco | [Limpeza](#limpeza) |
+| Tirar apps que vieram com o Windows | [Aplicativos do Windows](#aplicativos-do-windows) |
+| Atualizar drivers com segurança | [Drivers](#drivers) |
+| Ver o desgaste do SSD e os erros do Windows | [Saúde do PC](#saúde-do-pc) |
+| Provar se as mudanças valeram a pena | [Antes e depois](#antes-e-depois) |
+| Voltar atrás | [Desfazer](#desfazer) |
+
+## Como instalar
+
+1. [Baixe o instalador](https://github.com/mateusmarquessz/central-do-pc/raw/main/Instalar%20Central%20do%20PC.exe) e dê duplo clique.
+2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O aviso aparece porque o app não tem assinatura digital, que é paga.
+3. Siga as etapas. O instalador confere se o PC tem o que precisa e, se um serviço do Windows estiver desligado, o botão **Corrigir** liga de novo, com a sua permissão.
+
+| | |
+| --- | --- |
+| ![Etapa de boas-vindas do instalador](imagens/instalador_1_inicio.png) | ![Etapa que confere os requisitos](imagens/instalador_2_requisitos.png) |
+| ![Etapa para escolher a pasta](imagens/instalador_3_pasta.png) | ![Etapa para escolher os atalhos](imagens/instalador_4_opcoes.png) |
+
+- **Atualizar**: baixe o instalador novo e abra. Ele acha a versão antiga e atualiza na mesma pasta.
+- **Desinstalar**: Configurações > Aplicativos > Aplicativos instalados > **Central do PC**. Os ajustes feitos no Windows continuam; para voltar atrás, use a tela **Desfazer** antes.
+- **Usar sem instalar**: baixe o projeto inteiro em **Code > Download ZIP**, extraia e abra o **Iniciar Central do PC.cmd**. Serve também se o Windows bloquear o instalador sem dar opção.
+
+<details>
+<summary><b>Em que computador funciona</b></summary>
 
 | Precisa ter | Para quê |
 | --- | --- |
@@ -13,167 +71,237 @@ Usa o PowerShell que já vem no Windows.
 | Windows Update e internet | Só para procurar e instalar drivers |
 | Ponto de restauração | Só para voltar atrás se algo der problema |
 
-O instalador confere tudo na etapa **Requisitos**. Se um serviço do Windows estiver desligado, o botão **Corrigir** liga de novo,
-com a sua permissão. Se faltar o .NET, ele abre a página da Microsoft. Processador AMD ou Intel e placa de vídeo de
-qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac e Linux, nem foi testado em PC com processador ARM.
+Processador AMD ou Intel e placa de vídeo de qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac e Linux, nem foi testado em PC com processador ARM.
 
-## Como instalar
+</details>
 
-1. Baixe o **Instalar Central do PC.exe**. É um arquivo só, com o app inteiro dentro.
-2. Dê duplo clique nele e siga as etapas: veja se o PC tem o que precisa, escolha a pasta, os atalhos, confira o resumo e clique em **Instalar**.
-   O Windows pede a sua permissão ao gravar em Arquivos de Programas.
-   Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**.
-3. Depois pode apagar o instalador. Se você não mudar a pasta, o app fica em `C:\Program Files\Central do PC`, para
-   todos os usuários do PC. Numa pasta sua, fica só para o seu usuário e não pede permissão.
+## As telas
 
-- **Atualizar**: baixe o instalador novo e abra. Ele acha a versão antiga e atualiza na mesma pasta. Para mudar de
-  pasta, desinstale antes.
-- **Desinstalar**: Configurações > Aplicativos > Aplicativos instalados > **Central do PC**. Os ajustes feitos no Windows
-  continuam; se quiser voltar atrás, use a tela **Desfazer** antes.
-- **O Windows bloqueou sem dar opção?** É o Controle Inteligente de Aplicativos, que barra programas sem assinatura paga.
-  Nesse caso, baixe o projeto inteiro e use o **Iniciar Central do PC.cmd**, sem instalar.
-- **Antes de formatar**: a pasta `Documentos\CentralDoPC` não vai junto. O backup do Desfazer só serve para o Windows atual.
+As imagens usam dados de exemplo em algumas telas.
 
-## Como usar
+### Análise do PC
 
-1. Abra a **Central do PC** pelo atalho. Para usar sem instalar, dê duplo clique em **Iniciar Central do PC.cmd** (mantenha
-   a pasta inteira junta).
-   Ele abre sem pedir administrador e já começa a analisar o PC (uns 10 segundos).
-   As telas ficam no menu da esquerda. O botão ☰ recolhe o menu e deixa só os ícones; o app lembra da sua escolha. O tema
-   claro ou escuro é o do Windows.
-2. **Análise do PC**: processador, memória, placa de vídeo, monitor, disco, Windows, drivers e o que está usando memória
-   agora. Vermelho é problema, amarelo merece atenção, verde está bom. A coluna **Resolver** abre a tela
-   certa com um clique, e a faixa **Temperatura geral** mostra se algo está esquentando.
-3. **Inicialização**: marque o que não precisa abrir junto com o Windows e clique em **Desativar marcados**.
-   Nada é desinstalado.
-4. **Otimizações**: os recomendados já vêm marcados. Leia o "Efeito colateral", desmarque o que não quiser e clique em
-   **Aplicar marcados**.
-5. **Aplicativos do Windows**: remove apps que vieram com o Windows. Limpa o menu Iniciar, mas quase não muda a velocidade.
-6. **Drivers**: clique em **Verificar drivers** (de alguns segundos a 5 minutos). Vermelho tem versão mais nova, amarelo é
-   opcional, verde está em dia. Instale os marcados, confirmando um a um, ou todos os desatualizados de uma vez.
-7. **Reinicie o PC** no final para tudo valer.
+É a primeira tela. Em uns 10 segundos, sem pedir administrador, ela olha processador, memória, placa de vídeo, monitor, disco, Windows e drivers.
 
-## Modo Jogo
+- **Vermelho** é problema, **amarelo** merece atenção, **verde** está bom. O pior aparece primeiro.
+- Cada linha explica o que aquilo significa, e a coluna **Resolver** abre a tela certa com um clique.
+- A faixa **Temperatura geral** mostra se algo está esquentando.
+- À direita ficam os programas que mais usam memória agora.
+- **Gerar relatório** salva tudo em uma página que abre no navegador.
 
-1. Antes de jogar, abra **Modo Jogo** e marque o que pode fechar. O app lembra da escolha na próxima vez.
+### Monitor
+
+Uso do processador, da memória e da placa de vídeo a cada segundo, e as temperaturas da placa de vídeo e do SSD.
+
+![Tela Monitor, com os gráficos de uso e de temperatura](imagens/monitor.png)
+
+- Deixe o app minimizado enquanto joga. Quando voltar, o gráfico e o **Máximo** mostram como foi.
+- Dá para ver o último minuto, 10 minutos ou 1 hora. Passe o mouse no gráfico para ver a hora e o valor.
+- As placas NVIDIA mostram também a memória de vídeo e a frequência. A temperatura do SSD aparece nos modelos NVMe e em parte dos SATA.
+
+**Aviso de temperatura.** Se a placa de vídeo passar de 88 °C ou o SSD de 80 °C por 10 segundos, o app toca um som e mostra este quadro no canto da tela:
+
+![Quadro de aviso: placa de vídeo a 90 °C](imagens/aviso.png)
+
+Em jogos de tela cheia exclusiva talvez só o som apareça. O aviso pode ser desligado na própria tela.
+
+A temperatura do processador fica de fora: para ler o sensor dele é preciso instalar um driver no núcleo do Windows, e os anti-cheats podem bloquear.
+
+### Modo Jogo
+
+Fecha os programas que você marcar, para sobrar memória para o jogo, e reabre depois.
+
+![Tela Modo Jogo, com a lista de programas que podem ser fechados](imagens/modo_jogo.png)
+
+1. Antes de jogar, marque o que pode fechar. O app lembra da escolha na próxima vez.
 2. Clique em **Ligar Modo Jogo** e confirme. Salve antes o que estiver aberto nesses programas.
 3. Quando terminar, clique em **Reabrir programas**. Funciona mesmo se você fechou o app ou reiniciou o PC.
 
-**Pede para fechar** é como clicar no X: nada é forçado. **Fecha direto** encerra programas que só vão para perto do
-relógio, como Discord e WhatsApp. Jogos, anti-cheats e drivers não aparecem na lista.
+**Pede para fechar** é como clicar no X. **Fecha direto** encerra programas que só vão para perto do relógio, como Discord e WhatsApp. Jogos, anti-cheats e drivers não aparecem na lista.
 
-O Windows só pede permissão de administrador na hora de aplicar um ajuste que precise dela ou de instalar um driver.
-Antes disso o app cria um **ponto de restauração**. Se não conseguir criar, nada é alterado.
+### Internet
 
-## Monitor ao vivo
+Mostra se a internet está boa para jogar e onde está o problema: em casa ou no provedor.
 
-Mostra o uso do processador, da memória e da placa de vídeo a cada segundo, e as temperaturas da placa de vídeo e do SSD. A
-medição começa quando o app abre. Deixe ele minimizado enquanto joga: quando voltar, o gráfico e o **Máximo** mostram como
-foi. Passe o mouse no gráfico para ver a hora e o valor. A medição para quando você fecha o app, e nada fica gravado.
+![Tela Internet, com ping, perda de pacotes, download e envio](imagens/internet.png)
 
-- A placa de vídeo pode ser de qualquer marca. As NVIDIA mostram também a memória de vídeo, a frequência e o consumo.
-- A temperatura do SSD aparece nos modelos NVMe e em parte dos SATA, junto com a vida útil já usada.
-- Em PCs que informam ao Windows o sensor da placa-mãe, ele aparece também.
-- **Aviso de temperatura**: se a placa de vídeo passar de 88 °C ou o SSD de 80 °C por 10 segundos, o app toca um som e mostra
-  um quadro no canto da tela, sem tirar você do jogo. Em jogos de tela cheia exclusiva talvez só o som apareça. O botão na tela
-  Monitor liga e desliga, e a Central precisa estar aberta (pode ficar minimizada).
-- A temperatura do processador fica de fora: para ler o sensor dele é preciso instalar um driver no núcleo do Windows, como
-  fazem o HWMonitor e parecidos, e os anti-cheats podem bloquear.
-
-## Internet
-
-**Testar agora** mede em uns 25 segundos o ping, a perda de pacotes, a variação do ping, o ping com a internet ocupada, o
-download e o envio. Testa também o caminho até o seu roteador: assim dá para saber se o problema está em casa ou no provedor.
-
+- Mede ping, perda de pacotes, variação do ping, ping com a internet ocupada, download e envio, em uns 25 segundos.
+- Testa separado o caminho até o seu roteador. Se a falha já aparece ali, o problema é o cabo, o Wi-Fi ou o roteador.
 - O teste completo usa até 600 MB. No 4G ou 5G, use **Só o ping**.
-- A velocidade é medida com o servidor de testes da Cloudflare (o do site speed.cloudflare.com) e o ping, com 1.1.1.1. Eles veem
-  só o endereço da sua conexão, como qualquer site. Nenhum dado do PC é enviado.
-- Para um resultado justo, pare downloads e vídeos antes. O ping de cada jogo depende de onde fica o servidor dele.
+- A velocidade é medida com o servidor de testes da Cloudflare e o ping, com o endereço 1.1.1.1. Eles veem só o endereço da sua conexão, como qualquer site.
 
-## Saúde do PC
+### Otimizações
 
-Mostra o desgaste dos discos e o que o Windows registrou nos últimos 30 dias: desligamentos inesperados, telas azuis, erros de
-hardware, de disco e da placa de vídeo, programas que travaram e atualizações que falharam. O app só lê, não corrige sozinho.
+Ajustes que deixam o Windows mais leve. Os recomendados já vêm marcados, mas nada muda até você clicar em **Aplicar** e confirmar.
 
-- **Desligamento inesperado** é todo aquele em que o Windows não foi encerrado: falta de luz, travamento ou botão segurado.
-- O desgaste aparece em SSDs NVMe. Nos outros discos vale o que o Windows diz.
+![Tela Otimizações, com o efeito colateral de cada ajuste](imagens/otimizacoes.png)
 
-## Antes e depois
+Antes de aplicar, o app mostra o resumo do que vai mudar:
 
-Mostra se as mudanças valeram a pena. Para a comparação ser justa, meça sempre do mesmo jeito:
+![Pergunta de confirmação antes de aplicar os ajustes](imagens/confirmacao.png)
 
-1. **Reinicie** o PC, espere 3 minutos sem abrir nada, abra **Antes e depois** e clique em **Medir agora**. Esse é o Antes.
+<details>
+<summary><b>Ver todos os ajustes e o que cada um causa</b></summary>
+
+| Ajuste | Grupo | Ganho | Efeito colateral |
+| --- | --- | --- | --- |
+| Tirar resultados da internet da busca do Iniciar | Segundo plano | Médio | Pesquisar algo da web no Iniciar deixa de funcionar |
+| Desligar os Widgets | Segundo plano | Médio | O painel de Widgets some da barra de tarefas |
+| Impedir o Edge de rodar sem estar aberto | Segundo plano | Médio | O Edge abre um pouco mais devagar e mostra "gerenciado pela organização" |
+| Desligar a gravação de jogos do Windows | Jogos | Médio | Gravar com Win+Alt+R para de funcionar. NVIDIA, AMD, Steam e Discord continuam |
+| Manter o Modo de Jogo ligado | Jogos | Baixo | Nenhum conhecido na maioria dos PCs |
+| Plano de energia "Alto desempenho" | Jogos | Baixo | Gasta mais energia e esquenta mais. Evite em notebook |
+| Parar propaganda e instalação automática de apps | Limpeza | Baixo | Nenhum |
+| Tirar os destaques da caixa de busca | Limpeza | Baixo | Só o visual da busca muda |
+| Não enviar atualizações para outros PCs | Rede | Baixo | Com vários PCs em casa, cada um baixa a sua atualização |
+| Desligar as tarefas de "melhoria da experiência" | Privacidade | Baixo | Nenhum no uso diário |
+| Reduzir a telemetria ao mínimo | Privacidade | Baixo | Quem usa o Windows Insider deixa de receber versões de teste |
+| Desligar a transparência das janelas | Visual | Baixo | Visual mais simples |
+| Desligar animações e abrir menus mais rápido | Visual | Sensação | O PC parece mais ágil, mas não ganha FPS |
+| Desligar o serviço de impressão | Avançado | Baixo | Não imprime mais, nem para PDF |
+| Desligar a indexação de arquivos | Avançado | Baixo | Procurar arquivos fica bem mais lento |
+
+</details>
+
+### Inicialização
+
+Os programas que abrem junto com o Windows e quanta memória cada um usa.
+
+![Tela Inicialização, com a memória usada por cada programa](imagens/inicializacao.png)
+
+Desativar aqui é igual a fazer pelo Gerenciador de Tarefas: nada é desinstalado, o programa só deixa de abrir sozinho. O que é necessário, como a segurança do Windows e os anti-cheats, aparece como **Necessário** e não pode ser marcado.
+
+### Limpeza
+
+São três abas.
+
+**Dá para limpar**: temporários com mais de 7 dias, relatórios de erro, cache da placa de vídeo, dos navegadores e do Discord, e a Lixeira. Só os dois primeiros vêm marcados.
+
+![Aba Dá para limpar, com o tamanho e o efeito de cada item](imagens/limpeza.png)
+
+**Jogos e pastas**: os que têm 1 GB ou mais, de todos os discos. Duplo clique entra na pasta e mostra o que há dentro.
+
+![Aba Jogos e pastas, do maior para o menor](imagens/limpeza_pastas.png)
+
+**Arquivos grandes**: os maiores do PC. O app diz quais são seus e você decide se apaga, e quais são de um programa ou do Windows.
+
+![Aba Arquivos grandes, dizendo de quem é cada arquivo](imagens/limpeza_arquivos.png)
+
+Nas abas de jogos, pastas e arquivos o app só mostra, não apaga. O que é limpo na primeira aba não volta, nem pela tela Desfazer. Limpar não deixa o PC mais rápido, a não ser que o disco esteja quase cheio.
+
+### Aplicativos do Windows
+
+Apps que vieram com o Windows e podem sair sem quebrar nada. Nenhum vem marcado.
+
+![Tela Aplicativos do Windows, com os apps que podem ser removidos](imagens/aplicativos.png)
+
+Remover limpa o menu Iniciar, mas quase não muda a velocidade. Para trazer de volta, a tela Desfazer abre a página certa da Loja.
+
+### Drivers
+
+Confere a versão instalada de cada driver e procura uma mais nova no Windows Update, onde os próprios fabricantes publicam.
+
+![Tela Drivers, com a versão instalada e a mais recente](imagens/drivers.png)
+
+- **Vermelho** tem versão mais nova, **amarelo** é opcional ou pede cuidado, **verde** está em dia.
+- Instale os marcados, confirmando um a um, ou todos os desatualizados de uma vez.
+- Antes de instalar, o app cria um **ponto de restauração**. Se não conseguir criar, nada é alterado.
+
+A aba **Sites oficiais** mostra o site e a ferramenta certos de cada fabricante do seu PC:
+
+![Aba Sites oficiais, com os fabricantes do PC](imagens/drivers_sites.png)
+
+### Saúde do PC
+
+O desgaste dos discos e o que o Windows registrou nos últimos 30 dias. O app só lê, não corrige sozinho.
+
+![Tela Saúde do PC, com a vida útil do SSD e os erros recentes](imagens/saude.png)
+
+- **Discos**: vida útil, quanto já foi gravado e horas de uso (nos SSDs NVMe). Nos outros discos vale o que o Windows diz.
+- **Desligamentos inesperados**: toda vez que o Windows não foi encerrado, por falta de luz, travamento ou botão segurado.
+- **Erros**: telas azuis, hardware, disco, placa de vídeo, programas que travaram e atualizações que falharam.
+
+### Antes e depois
+
+Mostra se as mudanças valeram a pena.
+
+![Tela Antes e depois, comparando duas medições](imagens/antes_e_depois.png)
+
+1. **Reinicie** o PC, espere 3 minutos sem abrir nada e clique em **Medir agora**. Esse é o Antes.
 2. Aplique os ajustes que quiser.
 3. Reinicie, espere 3 minutos e meça de novo. O app mostra a diferença de cada item.
 
-- Use **Reiniciar**, não Desligar: com a Inicialização rápida do Windows não dá para saber o tempo de ligar.
-- O tempo até a tela de entrada não conta a BIOS nem a senha.
-- O app não mede FPS. Para isso, use o contador do próprio jogo ou da NVIDIA.
+Use **Reiniciar**, não Desligar: com a Inicialização rápida do Windows não dá para saber o tempo de ligar. O app não mede FPS.
 
-## Limpeza
+### Desfazer
 
-- **Dá para limpar**: temporários com mais de 7 dias, relatórios de erro, cache da placa de vídeo, dos navegadores e do
-  Discord, e a Lixeira. Só os dois primeiros vêm marcados, e nada é apagado sem confirmar.
-- **Jogos e pastas**: os que têm 1 GB ou mais, de todos os discos. Duplo clique entra na pasta. O app só mostra, não apaga.
-- **Arquivos grandes**: os maiores do PC, dizendo quais você pode decidir apagar e quais são de um programa ou do Windows.
+Tudo o que o app mudou e ainda está valendo, com o valor que havia antes. Funciona mesmo depois de reiniciar.
 
-O que é limpo não volta, nem pela tela Desfazer. Limpar não deixa o PC mais rápido, a não ser que o disco esteja quase cheio.
-Limpar o cache da placa de vídeo pode fazer os jogos engasgarem na primeira vez.
+![Tela Desfazer, com os ajustes que podem voltar atrás](imagens/desfazer.png)
 
-## Como desfazer
-
-- **Ajustes**: aba **Desfazer**. Funciona mesmo depois de fechar o app ou reiniciar.
-- **Aplicativos removidos**: a mesma aba abre a página certa da Loja para reinstalar.
 - **Drivers**: Gerenciador de Dispositivos > botão direito no dispositivo > Propriedades > Driver > **Reverter Driver**.
 - **Último recurso**: Win+R, `rstrui`, e escolha o ponto "Central do PC dd/mm/aaaa hh:mm".
 
-## De onde vêm os drivers
+### Histórico
 
-Só de fonte oficial. O app consulta e instala pelo **Windows Update**, onde os próprios fabricantes publicam. NVIDIA, AMD,
-Intel, Realtek e os fabricantes de PC não oferecem uma consulta automática confiável; para eles, a aba
-**Drivers > Sites oficiais** mostra o site e a ferramenta certos. Nenhum site de terceiros é usado.
+Tudo o que o app verificou e mudou, com data e hora.
+
+![Tela Histórico, com o registro da sessão](imagens/historico.png)
+
+## Aparência
+
+O tema claro ou escuro é o do Windows, e o botão ☰ recolhe o menu e deixa só os ícones.
+
+| Tema claro | Menu recolhido |
+| --- | --- |
+| ![Tela Análise no tema claro](imagens/tema_claro.png) | ![Tela Análise com o menu recolhido](imagens/menu_recolhido.png) |
 
 ## O que ele não faz, de propósito
 
-- Não desliga antivírus, firewall, UAC, Windows Update nem a integridade de memória. Isso deixaria o PC exposto, e
-  anti-cheats como Vanguard e FACEIT dependem de proteções do Windows.
+- Não desliga antivírus, firewall, UAC, Windows Update nem a integridade de memória. Isso deixaria o PC exposto, e anti-cheats como Vanguard e FACEIT dependem de proteções do Windows.
 - Não desliga o SysMain nem mexe no arquivo de paginação: em PC com SSD isso não traz ganho e pode piorar.
 - Não promete mais FPS. O ganho maior vem de ter menos programas abertos ocupando memória.
 
 ## Perguntas comuns
 
-**Não consegui criar o ponto de restauração.** A Proteção do Sistema deve estar desligada. O app oferece ligar. Para fazer
-na mão: Win+R > `sysdm.cpl` > **Proteção do Sistema** > `C:` > **Configurar** > **Ativar a proteção do sistema**.
+**Precisa de administrador?** Só na hora de aplicar um ajuste que precise ou de instalar um driver. O Windows pergunta antes.
 
-**O site da NVIDIA ou da AMD tem driver mais novo que o Windows Update.** É normal, eles publicam primeiro no próprio site.
-Use a ferramenta oficial deles se quiser o mais recente.
+**Não consegui criar o ponto de restauração.** A Proteção do Sistema deve estar desligada, e o app oferece ligar. Para fazer na mão: Win+R > `sysdm.cpl` > **Proteção do Sistema** > `C:` > **Configurar** > **Ativar a proteção do sistema**.
 
-**A consulta ao Windows Update deu erro.** Confira a internet e se o serviço **Windows Update** está ativo
-(Win+R > `services.msc`).
+**O site da NVIDIA ou da AMD tem driver mais novo que o Windows Update.** É normal, eles publicam primeiro no próprio site. Use a ferramenta oficial deles se quiser o mais recente.
 
-## Onde ficam os arquivos
+**A consulta ao Windows Update deu erro.** Confira a internet e se o serviço **Windows Update** está ativo (Win+R > `services.msc`).
 
-Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido e o aviso de temperatura), `Logs`, `Relatorios` (HTML e uma lista de drivers que abre no Excel) e `Backup`.
-**Não apague a pasta `Backup`**: é ela que permite desfazer os ajustes, e guarda as medições do Antes e depois.
+**Onde ficam os arquivos do app?** Em `Documentos\CentralDoPC`: preferências, registros, relatórios e a pasta `Backup`. Não apague a `Backup`: é ela que permite desfazer os ajustes. Se for formatar, saiba que ela só serve para o Windows atual.
 
-## Como o código está organizado
+## Para quem quer mexer no código
 
-`CentralDoPC.ps1` só abre o app e carrega os módulos da pasta `src`:
+O app é feito em PowerShell, com as janelas em Windows Forms e algumas partes em C#. Não precisa instalar nada para rodar: abra o `Iniciar Central do PC.cmd`.
 
 | Pasta | O que tem |
 | --- | --- |
+| `CentralDoPC.ps1` | Só abre o app e carrega os módulos da pasta `src` |
 | `src/nucleo` | Base usada por todos: log, administrador, ponto de restauração, aplicar e desfazer |
-| `src/visual` | Cores, botões, tabelas e avisos |
-| `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Internet, Saúde, Antes e depois, Limpeza, relatório |
+| `src/visual` | Cores, botões, tabelas, gráficos e avisos |
+| `src/recursos` | O que o app faz: análise, ajustes, drivers, Monitor, Internet, Saúde, Limpeza e os outros |
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
-| `testes` | Conferem tudo com pastas, programas e chaves de mentira |
+| `testes` | Conferem o app usando pastas, programas e chaves de mentira |
+| `imagens` | As imagens desta página |
 
-A tela mostra e recebe os cliques, o recurso faz o trabalho e o núcleo serve a todos. Para criar uma função nova:
+Para criar uma função nova:
 
 1. Crie um arquivo em `src/recursos` e outro em `src/telas`, salvos em **UTF-8 com BOM** (sem isso os acentos quebram).
 2. Inclua os dois na lista `$script:Modulos` de `CentralDoPC.ps1`.
 3. Chame a tela em `src/telas/janela.ps1`, junto das outras.
-4. Aumente a versão em `CentralDoPC.ps1` e gere o instalador de novo:
-   `powershell -ExecutionPolicy Bypass -File instalador\criar.ps1`
-5. Rode os testes (uns 2 minutos): `powershell -ExecutionPolicy Bypass -File testes\rodar.ps1`
+4. Rode os testes:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File testes\rodar.ps1
+   ```
+
+5. Aumente a versão em `CentralDoPC.ps1` e gere o instalador de novo:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File instalador\criar.ps1
+   ```
