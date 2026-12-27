@@ -80,6 +80,27 @@ try {
     Check 'nada mudou' ((Foto) -eq $antes -and $script:Backup.Count -eq 0)
     $script:pontoOk = $true
 
+    '4b) o Windows recusa uma mudança'
+    $setReal = ${function:Set-EstadoAcao}
+    function Set-EstadoAcao($Acao, $Destino) { throw (New-Object System.UnauthorizedAccessException 'Tentativa de execução de uma operação não autorizada.') }
+    $script:msgs = @(); Start-Operacoes (Ops $acoes[0]) 'aplicar'
+    Check 'a mensagem explica, sem termo técnico' ($script:msgs[-1] -match 'o Windows não deixou mudar' -and $script:msgs[-1] -notmatch 'SetValue|Exce')
+    Check 'não manda reiniciar se nada mudou' ($script:msgs[-1] -match 'Nada foi alterado' -and $script:msgs[-1] -notmatch 'Reinicie')
+    ${function:Set-EstadoAcao} = $setReal
+    Check 'nada mudou nem ficou para desfazer' ((Foto) -eq $antes -and $script:Backup.Count -eq 0)
+
+    '4c) Widgets, que o Windows só deixa mudar na tela dele'
+    $w = $script:Catalogo | Where-Object { $_.Id -eq 'widgets' }; $w.Acoes = @(New-AcaoReg $raiz 'WPol' 0); $w.Conferir = New-AcaoReg $raiz 'WTela' 0
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\OtimizadorTeste'); $k.SetValue('WTela', 1, 'DWord')
+    function Test-SoPelaTela($Item) { [bool]$Item.Protecao }
+    $l = Get-LinhaOtim $w
+    Check 'protegido e ligado: não dá para marcar e diz o que fazer' ($l.Situacao -eq 'Pelo Windows' -and -not $l.Aplicavel -and -not $l.Recomendado -and $l.Efeito -match 'duplo clique')
+    $k.SetValue('WTela', 0, 'DWord'); $l = Get-LinhaOtim $w
+    Check 'desligado na tela do Windows: já aplicado' ($l.Situacao -eq 'Já aplicado' -and -not $l.Aplicavel)
+    function Test-SoPelaTela($Item) { $false }
+    $l = Get-LinhaOtim $w; $k.Close()
+    Check 'sem a proteção: o app aplica como antes' ($l.Situacao -eq 'Recomendado' -and $l.Aplicavel)
+
     '5) segurança: arquivo de tarefa adulterado'
     Check 'chave fora do catálogo é recusada' ($null -eq (Resolve-Acao 'reg|HKLM:\Software\Microsoft\Windows\CurrentVersion\Run|virus'))
     Check 'serviço fora do catálogo é recusado' ($null -eq (Resolve-Acao 'servico||WinDefend'))

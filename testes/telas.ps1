@@ -30,6 +30,13 @@ try {
     $aba = $ui.Abas.TabPages | Where-Object Text -eq 'Otimizações'; $ui.Abas.Ir($aba)
     Check 'ao abrir a tela, ela já vem completa' ($ui.Abas.SelectedTab -eq $aba -and $ui.GradeOtim.Rows.Count -eq $script:Catalogo.Count -and -not $script:Pendentes.Contains('Update-GradeOtim'))
     [void](Read-LinhasOtim); Update-Tudo
+    $g = $ui.GradeOtim; $w = $g.Rows | Where-Object { $_.Tag.Item.Id -eq 'widgets' }; $guardada = $w.Tag
+    $w.Tag = [pscustomobject]@{ Item = $guardada.Item; Situacao = 'Pelo Windows'; Nivel = 'NaoVerificado'; Aplicavel = $false; Recomendado = $false; Efeito = $guardada.Item.PelaTela }
+    $script:abriu = ''; function Start-Process($FilePath) { $script:abriu = $FilePath }
+    $g.CurrentCell = $w.Cells['Efeito']; Open-TelaOtim; ${function:Start-Process} = $null; Remove-Item function:Start-Process -ErrorAction SilentlyContinue
+    Check 'Widgets protegidos: abre a tela certa do Windows' ($script:abriu -eq 'ms-settings:taskbar')
+    $marcas = @($g.Rows | ForEach-Object { [string]$_.Cells[0].Value }) -join ','; Update-PelaTela
+    Check 'ao voltar, só a linha dos Widgets muda' ($w.Tag.Situacao -eq (Get-LinhaOtim $guardada.Item).Situacao -and $w.Cells['Sit'].Value -eq $w.Tag.Situacao -and $marcas -eq (@($g.Rows | ForEach-Object { [string]$_.Cells[0].Value }) -join ','))
     Check 'uma leitura pela metade recomeça do zero' ($script:LinhasOtim.Count -eq $script:Catalogo.Count -and @($script:LinhasOtim | ForEach-Object { $_.Item.Nome } | Select-Object -Unique).Count -eq $script:Catalogo.Count)
     Complete-Pendentes; Check 'dá para terminar tudo de uma vez (relatório)' ($script:Pendentes.Count -eq 0)
     function Update-GradeApps { throw 'de propósito' }; function Show-Mensagem { $script:avisou = $true }

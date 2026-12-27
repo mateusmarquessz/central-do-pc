@@ -146,7 +146,7 @@ Antes de aplicar, o app mostra o resumo do que vai mudar:
 | Ajuste | Grupo | Ganho | Efeito colateral |
 | --- | --- | --- | --- |
 | Tirar resultados da internet da busca do Iniciar | Segundo plano | Médio | Pesquisar algo da web no Iniciar deixa de funcionar |
-| Desligar os Widgets | Segundo plano | Médio | O painel de Widgets some da barra de tarefas |
+| Desligar os Widgets (pela tela do Windows, veja abaixo) | Segundo plano | Médio | O painel de Widgets some da barra de tarefas |
 | Impedir o Edge de rodar sem estar aberto | Segundo plano | Médio | O Edge abre um pouco mais devagar e mostra "gerenciado pela organização" |
 | Desligar a gravação de jogos do Windows | Jogos | Médio | Gravar com Win+Alt+R para de funcionar. NVIDIA, AMD, Steam e Discord continuam |
 | Manter o Modo de Jogo ligado | Jogos | Baixo | Nenhum conhecido na maioria dos PCs |
@@ -162,6 +162,8 @@ Antes de aplicar, o app mostra o resumo do que vai mudar:
 | Desligar a indexação de arquivos | Avançado | Baixo | Procurar arquivos fica bem mais lento |
 
 </details>
+
+**Por que os Widgets aparecem como "Pelo Windows"?** O Windows 11 protege esse ajuste e não deixa outros programas mudarem. Dê duplo clique na linha: o app abre a tela certa, e você desliga **Widgets** ali. Na volta, ele confere e marca como já aplicado.
 
 ### Inicialização
 

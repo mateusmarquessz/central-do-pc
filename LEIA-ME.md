@@ -142,6 +142,9 @@ Intel, Realtek e os fabricantes de PC não oferecem uma consulta automática con
 
 ## Perguntas comuns
 
+**Por que os Widgets aparecem como "Pelo Windows"?** O Windows 11 protege esse ajuste e não deixa outros programas mudarem.
+Dê duplo clique na linha: o app abre a tela certa, e você desliga **Widgets** ali.
+
 **Não consegui criar o ponto de restauração.** A Proteção do Sistema deve estar desligada. O app oferece ligar. Para fazer
 na mão: Win+R > `sysdm.cpl` > **Proteção do Sistema** > `C:` > **Configurar** > **Ativar a proteção do sistema**.
 

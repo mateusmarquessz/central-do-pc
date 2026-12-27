@@ -36,6 +36,14 @@ function Test-PrecisaAdmin($Acao) {
     return ($Acao.T -in 'Servico', 'Tarefa') -or ($Acao.T -eq 'Reg' -and $Acao.Caminho -match '^HKLM:|^HKCU:\\Software\\Policies\\')
 }
 
+# O Windows protege este ajuste e só deixa mudar na tela dele?
+function Test-SoPelaTela($Item) {
+    if (-not $Item.Protecao) { return $false }
+    $k = Open-ChaveReg "HKLM:\SYSTEM\CurrentControlSet\Services\$($Item.Protecao)" $false
+    if (-not $k) { return $false }
+    try { return [int]$k.GetValue('Start', 4) -ne 4 } finally { $k.Close() }   # 4 = desligado
+}
+
 function Open-ChaveReg([string]$Caminho, [bool]$Escrita) {
     $raiz, $sub = $Caminho -split ':\\', 2
     if ($raiz -eq 'HKLM') { $base = [Microsoft.Win32.Registry]::LocalMachine }
@@ -162,7 +170,13 @@ function Invoke-Operacoes([object[]]$Operacoes) {
             Set-EstadoAcao $acao $op.Destino
             if (-not (Test-MesmoEstado $acao (Get-EstadoAcao $acao) $op.Destino)) { throw 'O Windows não manteve a mudança.' }
         }
-        catch { $erro = $_.Exception.Message }
+        catch {
+            $erro = $_.Exception.Message
+            if ($_.Exception.GetBaseException() -is [System.UnauthorizedAccessException]) {
+                Write-Log "  Resposta do Windows: $erro"
+                $erro = 'o Windows não deixou mudar. Pode ser uma proteção dele ou uma regra da empresa.'
+            }
+        }
         if ($erro) { Write-Log "  FALHOU: $($op.Nome) [$($op.Chave)]: $erro" 'ERRO' } else { Write-Log "  Feito: $($op.Nome) [$($op.Chave)]" 'OK' }
         [pscustomobject]@{ Chave = $op.Chave; Nome = $op.Nome; Sucesso = (-not $erro); Erro = $erro }
     }

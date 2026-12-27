@@ -200,5 +200,7 @@ function Start-Interface {
     Initialize-App
     New-JanelaPrincipal
     Write-Log "=== $($script:NomeApp) $($script:VersaoApp) iniciado ==="
+    # Um erro fora do previsto vira um aviso normal do app, em vez da janela técnica do Windows.
+    [System.Windows.Forms.Application]::add_ThreadException({ param($s, $e) Write-Log ([string]$e.Exception) 'ERRO'; Show-Erro "Algo deu errado: $($e.Exception.Message)`n`nO app continua funcionando. O erro ficou guardado no Histórico." })
     [System.Windows.Forms.Application]::Run($script:UI.Form)
 }

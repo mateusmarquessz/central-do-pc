@@ -12,6 +12,9 @@ $script:Catalogo = @(
     [pscustomobject]@{ Id = 'widgets'; Grupo = 'Segundo plano'; Nome = 'Desligar os Widgets'
         Faz = 'Desativa o painel de notícias e clima, que roda sobre o Edge em segundo plano.'
         Ganho = 'Médio'; Efeito = 'O painel de Widgets some da barra de tarefas.'; Rec = { $true }
+        # O UCPD, uma proteção do Windows, recusa esta mudança vinda de scripts, mesmo com administrador. Com ele ligado, quem muda é a pessoa, na tela do Windows.
+        Protecao = 'UCPD'; Tela = 'ms-settings:taskbar'; Conferir = (New-AcaoReg "$cv\Explorer\Advanced" 'TaskbarDa' 0)
+        PelaTela = 'O Windows só deixa mudar na tela dele. Dê duplo clique aqui e, em Itens da barra de tarefas, desligue Widgets.'
         Acoes = @(New-AcaoReg "$pol\Dsh" 'AllowNewsAndInterests' 0) }
     [pscustomobject]@{ Id = 'edge'; Grupo = 'Segundo plano'; Nome = 'Impedir o Edge de rodar sem estar aberto'
         Faz = 'Desliga o pré-carregamento do Edge no início e faz ele fechar de verdade quando você fecha.'

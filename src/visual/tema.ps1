@@ -182,6 +182,21 @@ public class Grade : DataGridView {
         string t = n == 0 ? textoContador : textoContador.EndsWith("...") ? textoContador.Substring(0, textoContador.Length - 3) + " (" + n + ")..." : textoContador + " (" + n + ")";
         if (Contador.Text != t) Contador.Text = t;
     }
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)] static extern int StrCmpLogicalW(string a, string b);
+    static bool Numero(object v) { return v is int || v is long || v is double || v is float || v is decimal; }
+    // Ordenar por uma coluna: aceita célula vazia, inteiro junto com decimal, e texto com número dentro (9 GB vem antes de 10 GB).
+    public static int Comparar(object a, object b) {
+        bool va = a == null || a is DBNull, vb = b == null || b is DBNull;
+        if (va || vb) return va == vb ? 0 : va ? -1 : 1;
+        if (Numero(a) && Numero(b)) return Convert.ToDouble(a).CompareTo(Convert.ToDouble(b));
+        if (a.GetType() == b.GetType() && !(a is string) && a is IComparable) return ((IComparable)a).CompareTo(b);
+        return StrCmpLogicalW(Convert.ToString(a), Convert.ToString(b));
+    }
+    protected override void OnSortCompare(DataGridViewSortCompareEventArgs e) {
+        e.SortResult = Comparar(e.CellValue1, e.CellValue2);
+        if (e.SortResult == 0) e.SortResult = e.RowIndex1.CompareTo(e.RowIndex2);
+        e.Handled = true;
+    }
     protected override void OnCellValueChanged(DataGridViewCellEventArgs e) { base.OnCellValueChanged(e); if (e.ColumnIndex == 0 && e.RowIndex >= 0) Contar(); }
     protected override void OnCellMouseEnter(DataGridViewCellEventArgs e) {
         base.OnCellMouseEnter(e);

@@ -29,6 +29,7 @@ function Complete-Operacoes([object[]]$Comuns, [object[]]$Prontos, [string]$Pont
     $txt = "Mudanças feitas: $($todos.Count - $falhas.Count)`nFalhas: $($falhas.Count)"
     if ($falhas) { $txt += "`n`nNão funcionou:`n" + (($falhas | ForEach-Object { "• $($_.Nome): $($_.Erro)" }) -join "`n") }
     if ($Ponto) { $txt += "`n`n$Ponto" }
-    $txt += "`n`nReinicie o PC para tudo valer. Se não gostar de algo, use a aba Desfazer."
+    if ($todos.Count -gt $falhas.Count) { $txt += "`n`nReinicie o PC para tudo valer. Se não gostar de algo, use a aba Desfazer." }
+    elseif ($falhas) { $txt += "`n`nNada foi alterado." }
     [void](Show-Mensagem $txt $(if ($falhas) { 'Warning' } else { 'Information' }))
 }
