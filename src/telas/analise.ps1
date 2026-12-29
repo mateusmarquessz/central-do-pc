@@ -67,9 +67,9 @@ function Add-TelaAnalise {
     $cartoes = New-Object System.Windows.Forms.TableLayoutPanel
     $cartoes.Dock = 'Fill'; $cartoes.ColumnCount = 4; $cartoes.RowCount = 1; $cartoes.Margin = & $margem 0 0 0 0
     $i = 0
-    foreach ($c in @('Memória RAM', $script:GlifoRam), @('Processador', 0xE950), @('Placa de vídeo', 0xE7F4), @('Disco do Windows', 0xEDA2)) {
+    foreach ($c in @('Memória RAM', $script:GlifoRam, 'ram'), @('Processador', 0xE950, 'cpu'), @('Placa de vídeo', 0xE7F4, 'video'), @('Disco do Windows', 0xEDA2, 'disco')) {
         $x = New-Object CentralDoPC.Cartao
-        $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Dock = 'Fill'; $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 0
+        $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Animacao = $c[2]; $x.Dock = 'Fill'; $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 0
         $x.Add_Click({ if ($this.Tag) { $script:CartaoClicado = $this.Tag; Invoke-Seguro { Open-Configuracao $script:CartaoClicado } } })
         [void]$cartoes.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 25)))
         $cartoes.Controls.Add($x, $i, 0); $ui.Cartoes[$c[0]] = $x; $i++

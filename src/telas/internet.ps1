@@ -16,6 +16,7 @@ function Update-AndamentoInternet {
     $script:UI.EstadoInternet.ForeColor = [CentralDoPC.Tema]::Texto
     $script:UI.EstadoInternet.Text = "$(if ($t) { $t.Etapa } else { 'Preparando o teste' })..."
     Update-CartoesInternet $t
+    Update-CenaInternet $t
 }
 
 function Update-CartoesInternet($t, $Linhas) {

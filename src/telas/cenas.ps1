@@ -1,0 +1,74 @@
+﻿# Que animação aparece em cada trabalho em segundo plano, e em que tabela.
+
+# A chave é a função que recebe o resultado do trabalho. Ate = 'linhas' deixa a cena até a tabela ser preenchida.
+$script:CenasDaTarefa = @{
+    'Complete-Analise'        = @(
+        @{ Grade = 'GradeAnalise'; Tipo = 'pecas'; Titulo = 'Analisando o PC'; Texto = 'Olhando processador, memória, placa de vídeo, disco e Windows.' }
+        @{ Grade = 'GradeOtim'; Tipo = 'ajustes'; Titulo = 'Vendo como o Windows está ajustado'; Texto = 'Por enquanto é só leitura: nada muda sem você confirmar.'; Ate = 'linhas' }
+        @{ Grade = 'GradeInicio'; Tipo = 'partida'; Titulo = 'Vendo quem abre junto com o Windows'; Texto = 'E quanta memória cada um usa.'; Ate = 'linhas' }
+        @{ Grade = 'GradeApps'; Tipo = 'apps'; Titulo = 'Separando os aplicativos do Windows'; Texto = 'Só entram na lista os que podem sair sem quebrar nada.'; Ate = 'linhas' })
+    'Complete-ListaJogo'      = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Modo = 'procurar'; Titulo = 'Vendo os programas abertos'; Texto = 'E quanta memória cada um devolve para o jogo.' })
+    'Complete-FecharJogo'     = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Titulo = 'Abrindo espaço para o jogo'; Texto = 'Fechando os programas que você escolheu.' })
+    'Complete-ReabrirJogo'    = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Modo = 'abrir'; Titulo = 'Trazendo os programas de volta'; Texto = 'O jogo acabou, tudo volta para o lugar.' })
+    'Complete-Escaneamento'   = @(
+        @{ Grade = 'GradeComparacao'; Tipo = 'drivers'; Titulo = 'Conferindo os drivers'; Texto = 'Vendo a versão instalada de cada peça.' }
+        @{ Grade = 'GradeDrivers'; Tipo = 'drivers'; Titulo = 'Conferindo os drivers'; Texto = 'Vendo a versão instalada de cada peça.' })
+    'Complete-VerificacaoWU'  = @(@{ Grade = 'GradeComparacao'; Tipo = 'drivers'; Titulo = 'Procurando drivers mais novos'; Texto = 'Perguntando ao Windows Update. Pode levar alguns minutos.' })
+    'Complete-ListaLimpeza'   = @(@{ Grade = 'GradeLimpeza'; Tipo = 'limpeza'; Titulo = 'Procurando sujeira'; Texto = 'Medindo o que dá para limpar. Nada é apagado agora.' })
+    'Complete-Limpeza'        = @(@{ Grade = 'GradeLimpeza'; Tipo = 'limpeza'; Titulo = 'Varrendo'; Texto = 'Apagando só o que você marcou.' })
+    'Complete-Espaco'         = @(
+        @{ Grade = 'GradeEspaco'; Tipo = 'disco'; Titulo = 'Medindo jogos e pastas'; Texto = 'Passando por todos os discos. Pode levar um minuto.' }
+        @{ Grade = 'GradeArquivos'; Tipo = 'disco'; Titulo = 'Procurando os maiores arquivos'; Texto = 'Passando por todos os discos. Pode levar um minuto.' })
+    'Complete-TesteInternet'  = @(@{ Grade = 'GradeInternet'; Tipo = 'rede'; Titulo = 'Procurando a conexão'; Texto = 'Do PC ao roteador, do roteador ao mundo.' })
+    'Complete-Saude'          = @(@{ Grade = 'GradeSaude'; Tipo = 'saude'; Titulo = 'Ouvindo o coração do PC'; Texto = 'Lendo o desgaste dos discos e os erros que o Windows registrou.' })
+    'Complete-TesteRam'       = @(@{ Grade = 'GradeRam'; Tipo = 'memoria'; Titulo = 'Testando a memória'; Texto = 'Azul grava, verde confere se voltou igual. Dá para usar o PC enquanto isso.' })
+    'Complete-LeituraRam'     = @(@{ Grade = 'GradeRam'; Tipo = 'memoria'; Titulo = 'Procurando o último teste do Windows'; Texto = 'Vendo se ele já testou a memória inteira.' })
+    'Complete-Medir'          = @(@{ Grade = 'GradeMedicoes'; Tipo = 'medir'; Titulo = 'Medindo por 10 segundos'; Texto = 'Não mexa no PC, para a conta sair justa.' })
+    'Complete-RemoverApps'    = @(@{ Grade = 'GradeApps'; Tipo = 'apps'; Modo = 'remover'; Titulo = 'Removendo aplicativos'; Texto = 'Só os que você marcou.' })
+}
+# Com a janela de administrador trabalhando, a cena depende da tela em que a pessoa está.
+$script:CenasElevado = @{
+    'Otimizações'   = @{ Grade = 'GradeOtim'; Tipo = 'ajustes'; Titulo = 'Aplicando os ajustes' }
+    'Inicialização' = @{ Grade = 'GradeInicio'; Tipo = 'partida'; Titulo = 'Mudando o que abre com o Windows' }
+    'Drivers'       = @{ Grade = 'GradeComparacao'; Tipo = 'drivers'; Titulo = 'Instalando os drivers' }
+    'Desfazer'      = @{ Grade = 'GradeDesfazer'; Tipo = 'voltar'; Titulo = 'Voltando ao que era antes' }
+}
+
+$script:CenasAbertas = @{}
+
+function Show-Cena($Cena, [string]$Tarefa) {
+    $g = $script:UI[$Cena.Grade]
+    if (-not $g -or -not $g.Parent) { return }
+    if ($Cena.Ate -eq 'linhas' -and $g.RowCount) { return }   # essa tabela já tem o que mostrar
+    if (-not $g.Cena) { $c = New-Object CentralDoPC.Cena; $g.Parent.Controls.Add($c); $g.Cena = $c }
+    $g.Cena.Tag = if ($Cena.Ate) { $Cena.Ate } else { $Tarefa }
+    $g.Cena.Mostrar($Cena.Tipo, $Cena.Titulo, [string]$Cena.Texto, [string]$Cena.Modo, ($g.RowCount -eq 0))
+    $script:CenasAbertas[$Cena.Grade] = $g.Cena
+}
+
+function Start-CenaTarefa([string]$Tarefa) {
+    foreach ($c in $script:CenasDaTarefa[$Tarefa]) { if ($c) { Show-Cena $c $Tarefa } }
+}
+
+function Start-CenaElevado {
+    $aba = if ($script:UI.Abas) { $script:UI.Abas.SelectedTab }
+    $c = if ($aba) { $script:CenasElevado[$aba.Text] }
+    if ($c) { $c.Texto = 'Acompanhe na janela de administrador.'; Show-Cena $c 'elevado' }
+}
+
+# Sem dizer a tarefa, encerra todas.
+function Stop-CenaTarefa([string]$Tarefa) {
+    foreach ($k in @($script:CenasAbertas.Keys)) { $c = $script:CenasAbertas[$k]; if (-not $Tarefa -or $c.Tag -eq $Tarefa) { $c.Parar(); $script:CenasAbertas.Remove($k) } }
+}
+
+# Durante o teste, a cena da internet acompanha o que está sendo medido.
+function Update-CenaInternet($Teste) {
+    $c = $script:UI.GradeInternet.Cena
+    if (-not $c -or -not $c.Ativa -or -not $Teste) { return }
+    $modo, $titulo, $texto = switch -Wildcard ($Teste.Etapa) {
+        '*ping*'     { 'ping', 'Contando a ida e a volta', 'O pacote sai do PC, chega ao servidor e volta. É isso que dá o ping.' }
+        '*download*' { 'baixar', 'Baixando o máximo que dá', 'Para ver quanto a sua internet entrega.' }
+        '*envio*'    { 'enviar', 'Enviando o máximo que dá', 'Agora no sentido contrário, do PC para fora.' }
+    }
+    if ($modo -and $c.Modo -ne $modo) { $c.Mostrar('rede', $titulo, $texto, $modo, $c.Cheia) }
+}

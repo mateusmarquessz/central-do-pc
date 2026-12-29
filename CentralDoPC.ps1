@@ -45,7 +45,7 @@ $ErrorActionPreference = 'Stop'
 $script:CaminhoScript = $PSCommandPath
 $script:PastaApp      = $PSScriptRoot
 $script:NomeApp       = 'Central do PC'
-$script:VersaoApp     = '3.2'
+$script:VersaoApp     = '3.3'
 $script:ArquivoLog    = $null
 $script:ModoElevado   = [bool]$ArquivoTarefa
 $script:LinhasElevado = New-Object System.Collections.Generic.List[object]
@@ -63,9 +63,9 @@ $script:UI            = $null
 
 $script:Modulos = @(
     'nucleo\comum', 'nucleo\preferencias', 'nucleo\ponto_restauracao', 'nucleo\segundo_plano', 'nucleo\acoes', 'nucleo\backup', 'nucleo\operacoes', 'nucleo\administrador', 'nucleo\inicio'
-    'visual\tema', 'visual\grafico', 'visual\aviso', 'visual\dialogos', 'visual\componentes'
+    'visual\tema', 'visual\cenas', 'visual\grafico', 'visual\aviso', 'visual\dialogos', 'visual\componentes'
     'recursos\catalogo', 'recursos\analise', 'recursos\aplicativos', 'recursos\drivers_fontes', 'recursos\drivers_consulta', 'recursos\drivers_instalar', 'recursos\modo_jogo', 'recursos\monitor', 'recursos\sensores', 'recursos\aviso_temperatura', 'recursos\saude', 'recursos\internet', 'recursos\ram', 'recursos\atualizacao', 'recursos\medicoes', 'recursos\limpeza', 'recursos\espaco', 'recursos\relatorio', 'recursos\autoteste'
-    'telas\analise', 'telas\modo_jogo', 'telas\monitor', 'telas\internet', 'telas\saude', 'telas\ram', 'telas\atualizacao', 'telas\medicoes', 'telas\limpeza', 'telas\otimizacoes', 'telas\inicializacao', 'telas\aplicativos', 'telas\drivers', 'telas\desfazer', 'telas\log', 'telas\janela'
+    'telas\cenas', 'telas\analise', 'telas\modo_jogo', 'telas\monitor', 'telas\internet', 'telas\saude', 'telas\ram', 'telas\atualizacao', 'telas\medicoes', 'telas\limpeza', 'telas\otimizacoes', 'telas\inicializacao', 'telas\aplicativos', 'telas\drivers', 'telas\desfazer', 'telas\log', 'telas\janela'
 )
 try { foreach ($moduloAtual in $script:Modulos) { . (Join-Path $PSScriptRoot "src\$moduloAtual.ps1") } }
 catch {

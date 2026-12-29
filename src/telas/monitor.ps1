@@ -79,7 +79,7 @@ function Show-Leitura($l) {
     Update-FaixaTemperatura $l
     if ($l.TempSistema -ge 0 -and -not $script:UI.Graficos.TempSistema.Visible) { $script:UI.Graficos.TempSistema.Visible = $true; $script:UI.LinhaTemperatura.ColumnStyles[2].Width = 33.33; $script:UI.Graficos.TempDisco.Margin = $script:UI.Graficos.Ram.Margin }
     $detalhe = @{
-        Cpu  = $(if ($script:UI.Cartoes['Processador'].Valor -ne '...') { $script:UI.Cartoes['Processador'].Valor } else { "$([Environment]::ProcessorCount) threads" })
+        Cpu  = $(if ($script:UI.Cartoes['Processador'].Valor -notin '...', [string][char]0x2013) { $script:UI.Cartoes['Processador'].Valor } else { "$([Environment]::ProcessorCount) threads" })
         Ram  = "$($l.RamLivre.ToString('0.0')) GB livres de $([math]::Round($l.RamTotal)) GB"
         Gpu  = $(if ($l.Gpu -lt 0) { 'Este PC não informa o uso da placa.' } else {
                 (@($(if ($l.Vram -ge 0) { "Memória de vídeo: $($l.Vram.ToString('0.0')) de $([math]::Round($l.VramTotal)) GB" }), $(if ($l.Mhz -ge 0) { "$($l.Mhz) MHz" })) | Where-Object { $_ }) -join '  •  ' })

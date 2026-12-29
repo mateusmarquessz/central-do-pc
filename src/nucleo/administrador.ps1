@@ -74,6 +74,7 @@ function Start-Elevado([string]$Modo, [object[]]$Operacoes, [object[]]$Guardar) 
     }
     $script:Elevado = [pscustomobject]@{ Processo = $proc; Arquivo = $arq; Modo = $Modo; Guardado = $Guardar }
     Set-Ocupado $true 'Trabalhando... acompanhe na janela de administrador.'
+    Start-CenaElevado
     return $true
 }
 

@@ -38,10 +38,12 @@ function Invoke-Atualizar {
     $txt += "`n`nO app baixa o instalador do GitHub, confere, abre e se fecha. " + $(if (Test-Path -LiteralPath (Join-Path $script:PastaApp 'instalado.txt')) { 'A atualização vai para a mesma pasta.' } else { 'Esta cópia não foi instalada, então o instalador vai perguntar onde instalar.' })
     $txt += ' Suas preferências e o que dá para desfazer continuam guardados.'
     if ((Show-Mensagem $txt 'Question' 'YesNo') -ne 'Yes') { return }
+    $script:UI.TextoVersao.Text = "Baixando a versão $($v.Versao)..."; $script:UI.CenaVersao.Mostrar('baixar', 'Baixando', '', '', $true)
     Start-Fundo $script:BlocoBaixarVersao 'Complete-Atualizar' "Baixando a versão $($v.Versao)..." @($script:UrlAtualizacao, (Join-Path $script:PastaBase "Temp\Instalar Central do PC $($v.Versao).exe"), $v.Sha256)
 }
 
 function Complete-Atualizar($Saida, $Erro) {
+    $script:UI.CenaVersao.Parar(); $script:UI.TextoVersao.Text = "Saiu a versão $($script:VersaoNova.Versao) da Central do PC. Você tem a $($script:VersaoApp)."
     if ($Erro -or -not $Saida) { Show-Erro "Não consegui atualizar: $Erro"; return }
     Write-Log "Abrindo o instalador da versão $($script:VersaoNova.Versao)." 'OK'
     Start-Process ([string]$Saida[-1])
@@ -52,14 +54,18 @@ function Complete-Atualizar($Saida, $Erro) {
 function Add-FaixaVersao {
     $script:BuscaVersao = $null; $script:VersaoNova = $null
     $faixa = New-Object System.Windows.Forms.TableLayoutPanel
-    $faixa.Dock = 'Top'; $faixa.Height = & $px 54; $faixa.BackColor = $T::Realce; $faixa.ColumnCount = 3; $faixa.RowCount = 1; $faixa.Padding = & $margem 26 9 18 5; $faixa.Visible = $false
+    $faixa.Dock = 'Top'; $faixa.Height = & $px 54; $faixa.BackColor = $T::Realce; $faixa.ColumnCount = 4; $faixa.RowCount = 1; $faixa.Padding = & $margem 26 9 18 5; $faixa.Visible = $false
+    [void]$faixa.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('AutoSize')))
     [void]$faixa.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 100)))
+    $ui.CenaVersao = New-Object CentralDoPC.Cena
+    $ui.CenaVersao.Solta = $true; $ui.CenaVersao.Size = New-Object System.Drawing.Size((& $px 72), (& $px 34)); $ui.CenaVersao.Margin = & $margem 0 1 6 0
+    $faixa.Controls.Add($ui.CenaVersao, 0, 0)
     foreach ($i in 1, 2) { [void]$faixa.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('AutoSize'))) }
     $ui.TextoVersao = New-Object System.Windows.Forms.Label
     $ui.TextoVersao.Dock = 'Fill'; $ui.TextoVersao.TextAlign = 'MiddleLeft'; $ui.TextoVersao.Font = $T::Forte; $ui.TextoVersao.ForeColor = $T::Texto; $ui.TextoVersao.UseMnemonic = $false; $ui.TextoVersao.AutoEllipsis = $true
-    $faixa.Controls.Add($ui.TextoVersao, 0, 0)
-    $faixa.Controls.Add((New-Botao 'Ver novidades e atualizar' { Invoke-Seguro { Invoke-Atualizar } } -Principal), 1, 0)
-    $faixa.Controls.Add((New-Botao 'Agora não' { $script:UI.FaixaVersao.Visible = $false }), 2, 0)
+    $faixa.Controls.Add($ui.TextoVersao, 1, 0)
+    $faixa.Controls.Add((New-Botao 'Ver novidades e atualizar' { Invoke-Seguro { Invoke-Atualizar } } -Principal), 2, 0)
+    $faixa.Controls.Add((New-Botao 'Agora não' { $script:UI.FaixaVersao.Visible = $false }), 3, 0)
     $ui.FaixaVersao = $faixa
     $ui.RelogioVersao = New-Object System.Windows.Forms.Timer
     $ui.RelogioVersao.Interval = 300

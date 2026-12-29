@@ -253,7 +253,10 @@ function Start-Analise {
 }
 
 function Complete-Analise($Saida, $Erro) {
-    if ($Erro -or -not $Saida) { Show-Erro "Falha ao analisar o PC: $Erro"; return }
+    if ($Erro -or -not $Saida) {
+        foreach ($c in $script:UI.Cartoes.Values) { if ($c.Valor -eq '...') { $c.Valor = [string][char]0x2013; $c.Invalidate() } }
+        Show-Erro "Falha ao analisar o PC: $Erro"; return
+    }
     $script:Analise = $Saida[-1]
     Update-Tudo
     Write-Log @(foreach ($p in $script:Parecer) { "  [{0}] {1}: {2} | {3}" -f $script:NomeNivel[$p.Nivel], $p.Componente, $p.Tem, $p.Texto })

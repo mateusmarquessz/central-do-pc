@@ -1,9 +1,9 @@
 {
-    "Versao":  "3.2",
-    "Sha256":  "9D3D207E11A43C2F35C18E7C9271DFE1F37F5322DF7B4632B0CE51FFEA550B01",
+    "Versao":  "3.3",
+    "Sha256":  "6E132F81C06549A7F9BE739C4F6456AB73EFA9DB23D6B5AC27786DFE76442AFC",
     "Novidades":  [
-                      "Teste de RAM: procura defeito na memória e abre o teste completo do Windows",
-                      "Aviso de versão nova, com as novidades e o botão de atualizar",
-                      "Windows 10: o app se adapta a ele, com o mesmo instalador"
+                      "Cada tela ganhou uma animação própria enquanto trabalha: pacotes na rede, lupa na placa-mãe, vassoura na limpeza e outras",
+                      "Na Internet e no Teste de RAM, a animação acompanha o que está sendo testado",
+                      "Os cartões da Análise mostram cada peça funcionando até o resultado chegar"
                   ]
 }

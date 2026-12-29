@@ -41,7 +41,8 @@ qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac 
    a pasta inteira junta).
    Ele abre sem pedir administrador e já começa a analisar o PC (uns 10 segundos).
    As telas ficam no menu da esquerda. O botão ☰ recolhe o menu e deixa só os ícones; o app lembra da sua escolha. O tema
-   claro ou escuro é o do Windows.
+   claro ou escuro é o do Windows. As animações de carregamento ficam paradas se os efeitos de animação do Windows estiverem
+   desligados.
 2. **Análise do PC**: processador, memória, placa de vídeo, monitor, disco, Windows, drivers e o que está usando memória
    agora. Vermelho é problema, amarelo merece atenção, verde está bom. A coluna **Resolver** abre a tela
    certa com um clique, e a faixa **Temperatura geral** mostra se algo está esquentando.
@@ -175,7 +176,7 @@ Em `Documentos\CentralDoPC`: `preferencias.json` (o menu recolhido e o aviso de 
 | Pasta | O que tem |
 | --- | --- |
 | `src/nucleo` | Base usada por todos: log, administrador, ponto de restauração, aplicar e desfazer |
-| `src/visual` | Cores, botões, tabelas e avisos |
+| `src/visual` | Cores, botões, tabelas, avisos e animações |
 | `src/recursos` | O que o app faz: análise, ajustes, drivers, Modo Jogo, Monitor, Internet, Saúde, Teste de RAM, Antes e depois, Limpeza, relatório |
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
@@ -185,7 +186,7 @@ A tela mostra e recebe os cliques, o recurso faz o trabalho e o núcleo serve a 
 
 1. Crie um arquivo em `src/recursos` e outro em `src/telas`, salvos em **UTF-8 com BOM** (sem isso os acentos quebram).
 2. Inclua os dois na lista `$script:Modulos` de `CentralDoPC.ps1`.
-3. Chame a tela em `src/telas/janela.ps1`, junto das outras.
+3. Chame a tela em `src/telas/janela.ps1`, junto das outras. Se ela tiver trabalho demorado, escolha a animação em `src/telas/cenas.ps1`.
 4. Aumente a versão em `CentralDoPC.ps1`, escreva o que mudou em `NOVIDADES.md` e gere o instalador de novo:
    `powershell -ExecutionPolicy Bypass -File instalador\criar.ps1`
    Envie juntos o `.exe` e o `versao.json`: é assim que quem já instalou recebe o aviso.

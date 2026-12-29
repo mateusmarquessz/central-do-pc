@@ -274,6 +274,12 @@ O tema claro ou escuro é o do Windows, e o botão ☰ recolhe o menu e deixa s�
 | --- | --- |
 | ![Tela Análise no tema claro](imagens/tema_claro.png) | ![Tela Análise com o menu recolhido](imagens/menu_recolhido.png) |
 
+Enquanto trabalha, cada tela mostra uma animação do que está fazendo. Na Internet, os pacotes mudam de direção entre ping, download e envio. No Teste de RAM, o azul grava e o verde confere.
+
+![Animações de carregamento: Internet, Análise do PC, Limpeza, Drivers, Saúde do PC e Modo Jogo](imagens/animacoes.gif)
+
+Elas param quando a janela está minimizada ou em outra tela, e ficam paradas se os efeitos de animação do Windows estiverem desligados.
+
 ## O que ele não faz, de propósito
 
 - Não desliga antivírus, firewall, UAC, Windows Update nem a integridade de memória. Isso deixaria o PC exposto, e anti-cheats como Vanguard e FACEIT dependem de proteções do Windows.
@@ -304,7 +310,7 @@ O app é feito em PowerShell, com as janelas em Windows Forms e algumas partes e
 | --- | --- |
 | `CentralDoPC.ps1` | Só abre o app e carrega os módulos da pasta `src` |
 | `src/nucleo` | Base usada por todos: log, administrador, ponto de restauração, aplicar e desfazer |
-| `src/visual` | Cores, botões, tabelas, gráficos e avisos |
+| `src/visual` | Cores, botões, tabelas, gráficos, avisos e animações |
 | `src/recursos` | O que o app faz: análise, ajustes, drivers, Monitor, Internet, Saúde, Limpeza e os outros |
 | `src/telas` | O que você vê: uma tela por arquivo |
 | `instalador` | O código do instalador e o `criar.ps1`, que gera o `.exe` |
@@ -316,7 +322,7 @@ Para criar uma função nova:
 
 1. Crie um arquivo em `src/recursos` e outro em `src/telas`, salvos em **UTF-8 com BOM** (sem isso os acentos quebram).
 2. Inclua os dois na lista `$script:Modulos` de `CentralDoPC.ps1`.
-3. Chame a tela em `src/telas/janela.ps1`, junto das outras.
+3. Chame a tela em `src/telas/janela.ps1`, junto das outras. Se ela tiver trabalho demorado, escolha a animação em `src/telas/cenas.ps1`.
 4. Rode os testes:
 
    ```powershell
