@@ -45,7 +45,7 @@ try {
 
     '3) menu e atalhos das telas'
     Set-MenuRecolhido $true; Export-Preferencias; $estreito = $ui.Lado.Width
-    Check 'recolhido: só ícones, com o nome ao passar o mouse' ($ui.Nav[4].Compacto -and -not $ui.Marca.Visible -and $ui.Dica.GetToolTip($ui.Nav[4]) -eq 'Otimizações')
+    Check 'recolhido: só ícones, com o nome ao passar o mouse' ($ui.Nav[5].Compacto -and -not $ui.Marca.Visible -and $ui.Dica.GetToolTip($ui.Nav[5]) -eq 'Otimizações')
     $script:Preferencias = $null; Import-Preferencias; Check 'a escolha fica guardada' ($script:Preferencias.MenuRecolhido -eq $true)
     $ui.BotaoMenu.PerformClick(); Import-Preferencias
     Check 'o botão abre de novo e guarda' ($ui.Lado.Width -gt 3 * $estreito -and $ui.Marca.Visible -and -not $script:Preferencias.MenuRecolhido -and -not $ui.Dica.GetToolTip($ui.Nav[4]))

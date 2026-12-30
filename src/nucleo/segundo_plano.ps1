@@ -38,7 +38,7 @@ function Invoke-Relogio {
                 Invoke-Seguro { Complete-Elevado $e }
             }
         }
-        if ($script:CenasAbertas.Count -and -not $script:Tarefas.Count -and -not $script:Elevado -and -not $script:Pendentes.Count) { Stop-CenaTarefa }   # se algo falhou, nenhuma animação fica para trás
+        if ($script:CenasAbertas.Count -and -not $script:Tarefas.Count -and -not $script:Elevado -and -not $script:Pendentes.Count -and -not $script:UI.RelogioUpgrades.Enabled) { Stop-CenaTarefa }   # se algo falhou, nenhuma animação fica para trás
     }
     finally { $script:UI.Relogio.Start() }
 }

@@ -4,9 +4,11 @@
 $script:CenasDaTarefa = @{
     'Complete-Analise'        = @(
         @{ Grade = 'GradeAnalise'; Tipo = 'pecas'; Titulo = 'Analisando o PC'; Texto = 'Olhando processador, memória, placa de vídeo, disco e Windows.' }
+        @{ Grade = 'GradeUpgrades'; Tipo = 'upgrade'; Titulo = 'Montando o seu próximo PC'; Texto = 'Conferindo o que a sua placa-mãe aceita e o que vale trocar primeiro.' }
         @{ Grade = 'GradeOtim'; Tipo = 'ajustes'; Titulo = 'Vendo como o Windows está ajustado'; Texto = 'Por enquanto é só leitura: nada muda sem você confirmar.'; Ate = 'linhas' }
         @{ Grade = 'GradeInicio'; Tipo = 'partida'; Titulo = 'Vendo quem abre junto com o Windows'; Texto = 'E quanta memória cada um usa.'; Ate = 'linhas' }
-        @{ Grade = 'GradeApps'; Tipo = 'apps'; Titulo = 'Separando os aplicativos do Windows'; Texto = 'Só entram na lista os que podem sair sem quebrar nada.'; Ate = 'linhas' })
+        @{ Grade = 'GradeApps'; Tipo = 'apps'; Titulo = 'Separando os aplicativos do Windows'; Texto = 'Só entram na lista os que podem sair sem quebrar nada.'; Ate = 'linhas' }
+        @{ Grade = 'GradeOpcoes'; Tipo = 'upgrade'; Titulo = 'Separando as peças que cabem no seu PC'; Texto = 'Processador, memória, placa de vídeo, disco e monitor.' })
     'Complete-ListaJogo'      = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Modo = 'procurar'; Titulo = 'Vendo os programas abertos'; Texto = 'E quanta memória cada um devolve para o jogo.' })
     'Complete-FecharJogo'     = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Titulo = 'Abrindo espaço para o jogo'; Texto = 'Fechando os programas que você escolheu.' })
     'Complete-ReabrirJogo'    = @(@{ Grade = 'GradeJogo'; Tipo = 'jogo'; Modo = 'abrir'; Titulo = 'Trazendo os programas de volta'; Texto = 'O jogo acabou, tudo volta para o lugar.' })
@@ -36,13 +38,18 @@ $script:CenasElevado = @{
 
 $script:CenasAbertas = @{}
 
-function Show-Cena($Cena, [string]$Tarefa) {
+# -Ja cobre na hora, sem esperar para ver se o trabalho é rápido.
+function Show-Cena($Cena, [string]$Tarefa, [switch]$Ja) {
     $g = $script:UI[$Cena.Grade]
     if (-not $g -or -not $g.Parent) { return }
     if ($Cena.Ate -eq 'linhas' -and $g.RowCount) { return }   # essa tabela já tem o que mostrar
-    if (-not $g.Cena) { $c = New-Object CentralDoPC.Cena; $g.Parent.Controls.Add($c); $g.Cena = $c }
+    if (-not $g.Cena) {
+        $tudo = $g; while ($tudo.Parent -and $tudo.Parent -isnot [System.Windows.Forms.TabPage]) { $tudo = $tudo.Parent }   # cartões e tabela; o título e os botões ficam
+        if (-not $tudo.Parent) { return }
+        $g.Cena = New-Object CentralDoPC.Cena; $g.Cena.Alvo = $tudo
+    }
     $g.Cena.Tag = if ($Cena.Ate) { $Cena.Ate } else { $Tarefa }
-    $g.Cena.Mostrar($Cena.Tipo, $Cena.Titulo, [string]$Cena.Texto, [string]$Cena.Modo, ($g.RowCount -eq 0))
+    $g.Cena.Mostrar($Cena.Tipo, $Cena.Titulo, [string]$Cena.Texto, [string]$Cena.Modo, ($g.RowCount -gt 0 -and -not $Ja))
     $script:CenasAbertas[$Cena.Grade] = $g.Cena
 }
 
@@ -67,8 +74,18 @@ function Update-CenaInternet($Teste) {
     if (-not $c -or -not $c.Ativa -or -not $Teste) { return }
     $modo, $titulo, $texto = switch -Wildcard ($Teste.Etapa) {
         '*ping*'     { 'ping', 'Contando a ida e a volta', 'O pacote sai do PC, chega ao servidor e volta. É isso que dá o ping.' }
-        '*download*' { 'baixar', 'Baixando o máximo que dá', 'Para ver quanto a sua internet entrega.' }
-        '*envio*'    { 'enviar', 'Enviando o máximo que dá', 'Agora no sentido contrário, do PC para fora.' }
+        '*download*' { 'baixar', 'Baixando o máximo que dá', "$(if ($Teste.Fora -and $Teste.Fora.Media -ge 0) { "Ping: $(Format-Ms $Teste.Fora.Media). " })Agora, quanto a sua internet entrega." }
+        '*envio*'    { 'enviar', 'Enviando o máximo que dá', "$(if ($Teste.Baixar -gt 0) { "Download: $(Format-Mbps $Teste.Baixar). " })Agora no sentido contrário, do PC para fora." }
     }
-    if ($modo -and $c.Modo -ne $modo) { $c.Mostrar('rede', $titulo, $texto, $modo, $c.Cheia) }
+    if ($modo) { $c.Modo = $modo; $c.Dizer($titulo, $texto) }
+}
+
+# No teste de RAM, mostra quanto já foi e se apareceu erro.
+function Update-CenaRam($Teste) {
+    $c = $script:UI.GradeRam.Cena
+    if (-not $c -or -not $c.Ativa -or -not $Teste) { return }
+    $c.Feito = $Teste.Feito
+    if ($Teste.Erros -gt 0) { $c.Modo = 'erro' }
+    $erros = if ($Teste.Erros -gt 1) { "$($Teste.Erros.ToString('N0')) erros" } elseif ($Teste.Erros) { '1 erro' } else { 'nenhum erro' }
+    $c.Dizer($(if ($Teste.Cancelar) { 'Parando...' } else { "Testando a memória: $([int](100 * $Teste.Feito))%" }), "Azul grava, verde confere$(if ($Teste.Bytes -gt 0) { ". $(Format-Tamanho $Teste.Bytes) testados, $erros" }). Dá para usar o PC enquanto isso.")
 }

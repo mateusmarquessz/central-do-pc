@@ -36,11 +36,11 @@ function New-JanelaPrincipal {
     $ui.Marca.Text = $script:NomeApp; $ui.Marca.Font = $T::Numero; $ui.Marca.Dock = 'Fill'; $ui.Marca.TextAlign = 'MiddleLeft'; $ui.Marca.Padding = & $margem 6 0 0 0
     $alto.Controls.Add($ui.Marca); $alto.Controls.Add($ui.BotaoMenu)
     & $addLado $alto 'Absolute' (& $px 40)
-    $secao = { param($nome) $s = New-Object CentralDoPC.Secao; $s.Text = $nome; $s.Dock = 'Fill'; $s.Margin = & $margem 0 0 0 0; $ui.Secoes.Add($s); & $addLado $s 'Absolute' (& $px 26) }
+    $secao = { param($nome) $s = New-Object CentralDoPC.Secao; $s.Text = $nome; $s.Dock = 'Fill'; $s.Margin = & $margem 0 0 0 0; $ui.Secoes.Add($s); & $addLado $s 'Absolute' (& $px 24) }
 
     $abas = New-Object CentralDoPC.Paginas
     $ui.Abas = $abas
-    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Internet' = 0xE774; 'Saúde do PC' = 0xE95E; 'Teste de RAM' = $script:GlifoRam; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
+    $glifos = @{ 'Análise do PC' = 0xE9D9; 'Modo Jogo' = 0xE7FC; 'Monitor' = 0xE9D2; 'Internet' = 0xE774; 'Saúde do PC' = 0xE95E; 'Teste de RAM' = $script:GlifoRam; 'Antes e depois' = 0xE8AB; 'Limpeza' = 0xE74D; 'Otimizações' = 0xE945; 'Inicialização' = 0xE7E8; 'Aplicativos do Windows' = 0xE71D; 'Drivers' = 0xE772; 'Possíveis upgrades' = 0xE74A; 'Desfazer' = 0xE7A7; 'Histórico' = 0xE81C }
     # Cada página: título e explicação em cima, conteúdo no meio, botões embaixo.
     $novaAba = {
         param($titulo, $texto, $conteudo, $botoes, $onde = $abas)
@@ -102,6 +102,7 @@ function New-JanelaPrincipal {
     . Add-TelaModoJogo
     . Add-TelaInternet
     & $secao 'Melhorar o PC'
+    . Add-TelaUpgrades
     . Add-TelaOtimizacoes
     . Add-TelaInicializacao
     . Add-TelaLimpeza
@@ -118,12 +119,12 @@ function New-JanelaPrincipal {
     & $addLado (New-Object System.Windows.Forms.Label) 'Percent' 100
     $ui.StatusTexto = New-Object System.Windows.Forms.Label
     $ui.StatusTexto.Dock = 'Fill'; $ui.StatusTexto.Font = $T::Pequena; $ui.StatusTexto.ForeColor = $T::Suave; $ui.StatusTexto.TextAlign = 'BottomLeft'; $ui.StatusTexto.Padding = & $margem 8 0 4 4
-    & $addLado $ui.StatusTexto 'Absolute' (& $px 46)
+    & $addLado $ui.StatusTexto 'Absolute' (& $px 34)
     $ui.Progresso = New-Object CentralDoPC.Andamento
     $ui.Progresso.Dock = 'Fill'; $ui.Progresso.Margin = & $margem 10 2 10 2; $ui.Progresso.Visible = $false
     & $addLado $ui.Progresso 'Absolute' (& $px 8)
 
-    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp, $bArq, $bNet, $bPin, $bSau, $bRam, $bRa2))
+    $ui.BotoesAcao.AddRange([object[]]@($bAna, $bUpA, $bDrv, $bDrv1, $bRel, $bSel, $bTod, $bApl, $bOff, $bOn, $bRem, $bD1, $bD2, $bJog, $bRea, $bLis, $bMed, $bUsA, $bUsD, $bExc, $bLim, $bMdL, $bEsp, $bArq, $bNet, $bPin, $bSau, $bRam, $bRa2))
     $ui.Nav[0].Selecionado = $true
     Set-MenuRecolhido $script:Preferencias.MenuRecolhido
     . Add-FaixaVersao
@@ -167,7 +168,7 @@ function Update-DicasMenu {
 # Que funções preenchem cada tela. As que não estão aqui se atualizam sozinhas.
 $script:FuncoesDaTela = @{
     'Modo Jogo' = @('Update-GradeJogo'); 'Otimizações' = @('Read-LinhasOtim', 'Update-GradeOtim'); 'Inicialização' = @('Read-Inicio', 'Update-GradeInicio')
-    'Aplicativos do Windows' = @('Update-GradeApps'); 'Desfazer' = @('Update-GradeDesfazer'); 'Drivers' = @('Update-GradeDrivers', 'Update-GradeFontes')
+    'Possíveis upgrades' = @('Update-GradeUpgrades'); 'Aplicativos do Windows' = @('Update-GradeApps'); 'Desfazer' = @('Update-GradeDesfazer'); 'Drivers' = @('Update-GradeDrivers', 'Update-GradeFontes')
 }
 
 # Preenche na hora a tela que está aberta. As outras entram numa fila e são preenchidas uma por vez, para a janela não parar.
@@ -192,7 +193,7 @@ function Update-Tudo {
     if (-not $script:Analise) { return }
     Update-GradeAnalise
     $script:OtimParcial = $null; $script:InicioLidos = 0   # o que foi lido pela metade pode ter mudado
-    Update-Depois 'Update-GradeJogo', 'Read-LinhasOtim', 'Update-GradeOtim', 'Read-Inicio', 'Update-GradeInicio', 'Update-GradeApps', 'Update-GradeDesfazer'
+    Update-Depois 'Update-GradeUpgrades', 'Update-GradeJogo', 'Read-LinhasOtim', 'Update-GradeOtim', 'Read-Inicio', 'Update-GradeInicio', 'Update-GradeApps', 'Update-GradeDesfazer'
 }
 
 function Start-Interface {

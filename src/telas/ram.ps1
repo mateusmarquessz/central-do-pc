@@ -22,8 +22,7 @@ function Update-AndamentoRam {
     $script:UI.EstadoRam.ForeColor = [CentralDoPC.Tema]::Texto
     $script:UI.EstadoRam.Text = if (-not $t) { 'Preparando o teste...' } elseif ($t.Cancelar) { 'Parando...' } else { "$($t.Etapa)... $([int](100 * $t.Feito))%" }
     Update-CartoesRam $t
-    $c = $script:UI.GradeRam.Cena
-    if ($c -and $t) { $c.Feito = $t.Feito; if ($t.Erros -gt 0) { $c.Modo = 'erro' } }
+    Update-CenaRam $t
 }
 
 function Update-CartoesRam($t) {

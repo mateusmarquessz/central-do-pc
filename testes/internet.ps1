@@ -51,7 +51,7 @@ try {
     "     download $($t.Baixar.ToString('0')) Mbps, envio $($t.Enviar.ToString('0')) Mbps, usou $([int]($t.Usados / 1MB)) MB em $($seg.ToString('0.0')) s"
     Check 'mede download e envio' ($t.Baixar -gt 20 -and $t.Baixar -lt 450 -and $t.Enviar -gt 20 -and -not $t.ErroVelocidade)
     Check 'para no tempo combinado' ($seg -lt 20)
-    Check 'respeita o limite de dados do envio' ([Falso]::Recebeu -le 90MB)
+    Check "respeita o limite de dados do envio ($([int]([Falso]::Recebeu / 1MB)) MB de 60)" ([Falso]::Recebeu -le 60MB)
     Check 'mede o ping com a internet ocupada' ($t.PingOcupado -ge 0)
     $t = New-Object CentralDoPC.TesteInternet; $t.Alvos = @('127.0.0.1'); $t.Quantos = 2; $t.Segundos = 2; $t.Servidor = "http://localhost:$porta/ruim"; $t.Rodar($true)
     Check 'servidor com defeito: diz que não mediu' ($t.Baixar -eq -1 -and $t.Enviar -eq -1 -and $t.ErroVelocidade)

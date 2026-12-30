@@ -45,7 +45,9 @@ qualquer marca servem. Não funciona em Windows de 32 bits, Windows 7 ou 8, Mac 
    desligados.
 2. **Análise do PC**: processador, memória, placa de vídeo, monitor, disco, Windows, drivers e o que está usando memória
    agora. Vermelho é problema, amarelo merece atenção, verde está bom. A coluna **Resolver** abre a tela
-   certa com um clique, e a faixa **Temperatura geral** mostra se algo está esquentando.
+   certa com um clique, e a faixa **Temperatura geral** mostra se algo está esquentando. O botão **Possíveis upgrades**
+   mostra que peça vale trocar primeiro, e a aba **Escolher opções** traz os processadores que a placa-mãe aceita,
+   a memória para somar ou trocar e as outras peças que cabem no PC ou no notebook.
 3. **Inicialização**: marque o que não precisa abrir junto com o Windows e clique em **Desativar marcados**.
    Nada é desinstalado.
 4. **Otimizações**: os recomendados já vêm marcados. Leia o "Efeito colateral", desmarque o que não quiser e clique em

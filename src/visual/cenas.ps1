@@ -12,6 +12,7 @@ public static class Ritmo {
     public static bool Parado; public static int Quadros;
     public static double Agora { get { return Parado ? 0 : relogio.Elapsed.TotalSeconds; } }
     public static int Vivos { get { return vivos.Count; } }
+    public static bool Ligado { get { bool sim; return !SystemParametersInfo(0x1042, 0, out sim, 0) || sim; } }
     static bool ligado = true;
     public static void Entrar(Control c) {
         if (vivos.Contains(c)) return;
@@ -22,7 +23,6 @@ public static class Ritmo {
     public static void Sair(Control c) { vivos.Remove(c); if (vivos.Count == 0 && t != null) t.Enabled = false; }
     static void Bater() {
         foreach (var c in vivos.ToArray()) {
-            var k = c as Cartao; var m = c as FaixaTemperatura; if (k != null && k.Valor != "..." || m != null && m.Situacao != "Medindo...") { Sair(c); c.Invalidate(); continue; }   // já tem o que mostrar
             var f = c.FindForm(); if (f == null || !c.IsHandleCreated || !c.Visible || f.WindowState == FormWindowState.Minimized) continue;
             var n = c as Cena; if (n != null) { n.Bater(ligado); continue; }
             if (ligado) { Quadros++; c.Invalidate(); }
@@ -271,7 +271,54 @@ public static class Cenas {
         double b = Perto(Vai(t, .65, 0), .95, .3); L(g, M(A, .6 + .4 * b), 8, 104, 104 + 2 * b, 104, 132 + 2 * b, 216, 132 + 2 * b, 216, 104 + 2 * b);
     }
 
-    public static readonly string[] Todas = { "rede", "pecas", "memoria", "saude", "drivers", "limpeza", "disco", "jogo", "ajustes", "partida", "apps", "medir", "voltar", "baixar" };
+    // Uma peça do PC, com o centro em 0,0: 0 processador, 1 memória, 2 placa de vídeo, 3 disco. A nova é maior e acesa.
+    static void Peca(Graphics g, int i, bool nova, double t, double luz) {
+        Color c = nova ? A : S, fundo = M(c, .14 + .22 * luz), chip = M(c, nova ? .5 + .5 * luz : .55);
+        if (i == 0) {
+            double q = nova ? 30 : 24, m = q / 2, n = q * .42; for (int k = 0; k < 3; k++) { double d = -m + q * (.25 + .25 * k); L(g, c, 1.6, d, -m - 4, d, -m); L(g, c, 1.6, d, m, d, m + 4); L(g, c, 1.6, -m - 4, d, -m, d); L(g, c, 1.6, m, d, m + 4, d); }
+            Cx(g, -m, -m, q, q, 4, fundo, c, 1.8); Cx(g, -n / 2, -n / 2, n, n, 2, chip, Color.Empty, 0);
+        }
+        else if (i == 1) for (int k = 0; k < (nova ? 2 : 1); k++) { double x = nova ? -9 + k * 11 : -9; Cx(g, x, -19, 7, 38, 1.6, fundo, c, 1.5); for (int j = 0; j < 3; j++) Cx(g, x + 1.8, -15 + j * 11, 3.4, 8, .8, chip, Color.Empty, 0); }
+        else if (i == 2) {
+            double w = nova ? 90 : 56, h = nova ? 25 : 18; Cx(g, -45, -h / 2, w, h, 4, fundo, c, 1.8);
+            if (nova) for (int k = 0; k < 3; k++) Ventoinha(g, -30 + k * 30, 0, 9.6, t * 330 + k * 40, c); else { Ventoinha(g, -31, 0, 6.4, t * 70, c); L(g, c, 1.6, -18, -3, 4, -3); L(g, c, 1.6, -18, 3, 4, 3); }
+        }
+        else if (nova) { Cx(g, -21, -6, 42, 12, 2.4, fundo, c, 1.7); for (int k = 0; k < 3; k++) Cx(g, -16 + k * 11, -3, 8, 6, 1, chip, Color.Empty, 0); }
+        else { Cx(g, -14, -10, 28, 20, 3, fundo, c, 1.7); Anel(g, -3, 0, 6.4, c, 1.5); Bola(g, -3, 0, 1.6, c); L(g, c, 1.6, 9, 6, 1, 1); }
+    }
+
+    // Gabinete aberto: a peça velha sai, a nova entra, o desempenho sobe um degrau. No fim, o PC inteiro acende.
+    public const double PassoUpgrade = .7, FimUpgrade = .95;
+    static void Upgrade(Graphics g, double t) {
+        double v = Vai(t, 4 * PassoUpgrade + FimUpgrade, 0) * (4 * PassoUpgrade + FimUpgrade) / PassoUpgrade; int qual = (int)Math.Min(4, v); double f = v - qual, e = qual == 4 ? f * PassoUpgrade / FimUpgrade : 0, volta = Macio((e - .84) / .16);
+        double nivel = (qual + (qual < 4 ? Macio((f - .7) / .3) : 0)) * (1 - volta), festa = Macio(e / .2) * (1 - volta); Color caixa = Tema.Mistura(A, S, nivel / 4);
+        double[] sx = { 130, 177, 151, 180 }, sy = { 39, 40, 83, 120 };
+        // gabinete, placa-mãe, fonte e ventoinhas da frente
+        if (festa > 0) for (int i = 3; i > 0; i--) Cx(g, 92 - i * 3, 4 - i * 2, 136 + i * 6, 136 + i * 4, 10 + i * 2, Color.Empty, Op(A, festa * (.3 - .07 * i) * (.6 + .4 * Onda(t * 1.4))), 3);
+        L(g, caixa, 5, 108, 144, 122, 144); L(g, caixa, 5, 198, 144, 212, 144); Cx(g, 92, 4, 136, 137, 9, M(caixa, .07), caixa, 2.4);
+        Cx(g, 100, 12, 104, 90, 5, M(A, .05 + .05 * nivel / 4), B, 1.5); L(g, B, 1.6, 97, 107, 223, 107); Cx(g, 100, 111, 46, 23, 3, M(S, .12), S, 1.5); Anel(g, 114, 122.5, 7, S, 1.4); L(g, O, 1.8, 146, 117, 155, 117);
+        for (int i = 0; i < 3; i++) Ventoinha(g, 215, 24 + i * 29, 8.4, t * (90 + 90 * nivel) + i * 35, Tema.Mistura(A, S, nivel / 4));
+        foreach (var p in new[] { new double[] { 150, 35, 164, 35 }, new double[] { 150, 42, 164, 42 }, new double[] { 124, 60, 124, 68 }, new double[] { 134, 60, 134, 68 } }) L(g, M(A, .2 + .6 * nivel / 4 * Onda(t * 1.3 + p[0])), 1.5, p);
+        for (int i = 0; i < 4; i++) { int n = i; double pulo = 1 + .07 * festa * Math.Sin(t * 9 + i * 1.4);
+            if (i > qual) Girado(g, sx[i], sy[i], 0, 1, delegate { Peca(g, n, false, t, 0); });
+            else if (i < qual && volta < .5) Girado(g, sx[i], sy[i], 0, pulo * (1 - 2 * volta), delegate { Peca(g, n, true, t, Math.Max(festa, .5 * Onda(t * .9 + n * .25))); });
+            else if (i < qual) Girado(g, sx[i], sy[i], 0, 2 * volta - 1, delegate { Peca(g, n, false, t, 0); }); }
+        // degraus do desempenho
+        for (int i = 0; i < 5; i++) { double h = 16 + i * 15, a = i == 0 ? 1 : Lim(nivel - i + 1), x = 246 + i * 13.4; Cx(g, x, 138 - h, 9.6, h, 2.4, M(S, .14), Color.Empty, 0); if (a > .03) Cx(g, x, 138 - h * a, 9.6, h * a, 2.4, i == 0 ? S : Tema.Mistura(V, A, i / 4.0), Color.Empty, 0); }
+        if (festa > 0) { double y = 40 - 5 * Math.Abs(Math.Sin(t * 5)); Forma(g, Op(V, festa), 304, y - 18, 315, y - 5, 308, y - 5, 308, y + 9, 300, y + 9, 300, y - 5, 293, y - 5); Certo(g, 228, 7, 12, festa); }
+        if (qual == 4) return;
+        // a troca da vez
+        double sai = Macio(f / .42), vem = Macio((f - .24) / .5), px = sx[qual], py = sy[qual];
+        if (sai < 1) Girado(g, px + (34 - px) * sai, py + (112 - py) * sai - 26 * Math.Sin(sai * Math.PI), -70 * sai, 1 - .8 * Macio((sai - .45) / .55), delegate { Peca(g, qual, false, t, 0); });
+        if (vem > 0) {
+            Func<double, double> ex = k => 292 + (px - 292) * k, ey = k => 24 + (py - 24) * k - 10 * Math.Sin(k * Math.PI);
+            if (vem < 1) for (int i = 1; i < 6; i++) { double k = Math.Max(0, vem - i * .06); Bola(g, ex(k), ey(k), 5 - i * .7, Op(A, .34 - i * .05)); }
+            Girado(g, ex(vem), ey(vem), 24 * (1 - vem), (.5 + .5 * vem) * (1 + .12 * Math.Sin(Lim((f - .74) / .26) * Math.PI)), delegate { Peca(g, qual, true, t, 1); });
+        }
+        double onda = Lim((f - .72) / .28); if (onda > 0 && onda < 1) { double r = (qual == 2 ? 30 : 16) + 20 * onda; Anel(g, px, py, r, Op(V, .9 * (1 - onda)), 2.4); for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4 + .4; L(g, Op(O, 1 - onda), 2, px + (r - 3) * Math.Cos(a), py + (r - 3) * Math.Sin(a), px + (r + 4) * Math.Cos(a), py + (r + 4) * Math.Sin(a)); } }
+    }
+
+    public static readonly string[] Todas = { "upgrade", "rede", "pecas", "memoria", "saude", "drivers", "limpeza", "disco", "jogo", "ajustes", "partida", "apps", "medir", "voltar", "baixar" };
     public static void Desenhar(Graphics g, string tipo, RectangleF onde, double t, string modo, double feito) {
         var s = g.Save(); float k = Math.Min(onde.Width / 320f, onde.Height / 150f);
         try {
@@ -280,46 +327,45 @@ public static class Cenas {
             switch (tipo) {
                 case "rede": Rede(g, t, modo); break; case "pecas": Pecas(g, t); break; case "memoria": Memoria(g, t, modo); break; case "saude": Saude(g, t); break; case "drivers": Esteira(g, t); break;
                 case "limpeza": Vassoura(g, t); break; case "disco": Disco(g, t); break; case "jogo": Controle(g, t, modo); break; case "ajustes": Ajustes(g, t); break; case "partida": Partida(g, t); break;
-                case "apps": Caixas(g, t, modo); break; case "medir": Cronometro(g, t, feito); break; case "voltar": Volta(g, t); break; case "baixar": Baixar(g, t); break;
+                case "apps": Caixas(g, t, modo); break; case "medir": Cronometro(g, t, feito); break; case "voltar": Volta(g, t); break; case "baixar": Baixar(g, t); break; case "upgrade": Upgrade(g, t); break;
             }
-        }
-        finally { g.Restore(s); }
-    }
-    // Versões pequenas, para os cartões da Análise: um quadro de 150 x 48.
-    public static void Mini(Graphics g, string tipo, RectangleF onde, double t) {
-        var s = g.Save(); float k = Math.Min(onde.Width / 150f, onde.Height / 48f);
-        try {
-            g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.TranslateTransform(onde.X, onde.Y + (onde.Height - 48 * k) / 2); g.ScaleTransform(k, k);
-            if (tipo == "ram") Pente(g, 2, 6, 140, 38, 8, i => M(A, .25 + .75 * Perto(Vai(t, 1.5, 0), i / 8.0, .22)));
-            else if (tipo == "cpu") { Processador(g, 8, 7, 34, 1, t); for (int i = 0; i < 3; i++) { double y = 14 + i * 10, x2 = 142 - (i == 1 ? 0 : 22); L(g, B, 2, 52, y, x2, y); Bola(g, 52 + (x2 - 52) * Vai(t, 1 + .2 * i, Sorte(i)), y, 3, A); Bola(g, x2, y, 3, M(A, .6)); } }
-            else if (tipo == "video") { Cx(g, 2, 4, 140, 36, 6, M(A, .1), M(A, .65), 2); for (int i = 0; i < 3; i++) Ventoinha(g, 26 + i * 46, 22, 14.5, t * 330 + i * 30, A); for (int i = 0; i < 9; i++) L(g, M(O, .7), 2.4, 20 + i * 6, 43, 20 + i * 6, 47); }
-            else if (tipo == "disco") { Prato(g, 24, 23, 21, t); for (int i = 0; i < 3; i++) { double y = 12 + i * 11, w = 78 * (.35 + .65 * Onda(Vai(t, 1.8, -i * .2))); Cx(g, 64, y, 78, 5, 2.5, M(A, .14), Color.Empty, 0); Cx(g, 64, y, w, 5, 2.5, M(A, .9 - i * .2), Color.Empty, 0); } }
-            else if (tipo == "termometro") { double h = 10 + 14 * Onda(Vai(t, 2.2, 0)); L(g, M(A, .3), 13, 24, 8, 24, 34); L(g, Tema.Mistura(Tema.Destaque, Tema.Cartao, .16), 8, 24, 8, 24, 34); Bola(g, 24, 37, 10, M(A, .3)); Bola(g, 24, 37, 7, A); L(g, A, 4.6, 24, 34, 24, 34 - h); }
         }
         finally { g.Restore(s); }
     }
 }
 
-// A cena com o texto embaixo. Cobre a tabela vazia; se a tabela já tem linhas, vira uma faixa embaixo dela.
+// A cena toma conta da tela: cobre cartões e tabela enquanto o trabalho roda e, no fim, sai e deixa o resultado.
 public class Cena : Control {
-    public string Tipo = "", Titulo = "", Texto = "", Modo = ""; public bool Cheia, Ativa, Solta;   // Solta: só o desenho, sem texto, no lugar em que foi posta
+    public string Tipo = "", Titulo = "", Texto = "", Modo = ""; public bool Ativa, Solta;   // Solta: só o desenho, sem texto, no lugar em que foi posta
     double feito = -1; public double Feito { get { return feito; } set { if (Math.Abs(value - feito) < .004) return; feito = value; Invalidate(); } }
-    double inicio, ultimo = -1; Timer espera;
-    public Cena() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); BackColor = Tema.Cartao; Visible = false; TabStop = false; AccessibleRole = AccessibleRole.Animation; }
+    double inicio, ultimo = -1; bool naTela; readonly Timer espera = new Timer(), saida = new Timer(); Control alvo;
+    // O que a cena cobre. Fica por cima, sempre do mesmo tamanho.
+    public Control Alvo { get { return alvo; } set { alvo = value; alvo.Parent.Controls.Add(this); alvo.SizeChanged += Seguir; alvo.LocationChanged += Seguir; } }
+    void Seguir(object s, EventArgs e) { if (naTela) Bounds = alvo.Bounds; }
+    public Cena() {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); BackColor = Tema.Cartao; Visible = false; TabStop = false; AccessibleRole = AccessibleRole.Animation;
+        espera.Interval = 250; espera.Tick += delegate { espera.Stop(); if (Ativa) Aparecer(); }; saida.Tick += delegate { Sumir(); };
+    }
     public double Tempo { get { return Math.Max(0, Ritmo.Agora - inicio); } }
-    public void Mostrar(string tipo, string titulo, string texto, string modo, bool cheia) {
-        bool nova = !Ativa || Tipo != tipo || Cheia != cheia; Tipo = tipo; Titulo = titulo; Texto = texto; Modo = modo; Feito = -1; AccessibleName = titulo + ". " + texto;
+    // Com resultado na tela, espera um instante: trabalho rápido não chega a cobrir nada.
+    public void Mostrar(string tipo, string titulo, string texto, string modo, bool jaTemResultado) {
+        bool nova = !Ativa || Tipo != tipo; Tipo = tipo; Modo = modo; Feito = -1; Dizer(titulo, texto); saida.Stop();
         if (!nova) { Invalidate(); return; }
-        Ativa = true; Cheia = cheia; inicio = Ritmo.Agora; if (espera != null) espera.Stop();
-        if (cheia) Aparecer(); else { if (espera == null) { espera = new Timer(); espera.Interval = 400; espera.Tick += delegate { espera.Stop(); if (Ativa) Aparecer(); }; } espera.Start(); }   // trabalho rápido não chega a mostrar a faixa
+        Ativa = true; if (naTela) { Invalidate(); return; }
+        if (jaTemResultado) espera.Start(); else Aparecer();
     }
+    public void Dizer(string titulo, string texto) { if (titulo == Titulo && texto == Texto) return; Titulo = titulo; Texto = texto; AccessibleName = titulo + ". " + texto; Invalidate(); }
     void Aparecer() {
-        if (Parent == null) return; if (Solta) { Visible = true; Ritmo.Entrar(this); return; }
-        Parent.SuspendLayout();
-        if (Cheia) { Dock = DockStyle.Fill; BringToFront(); } else { Dock = DockStyle.Bottom; Height = Tema.Px(112); SendToBack(); }
-        Visible = true; Parent.ResumeLayout(true); Ritmo.Entrar(this); Invalidate();
+        if (Parent == null) return; espera.Stop(); inicio = Ritmo.Agora; ultimo = -1; naTela = true;
+        if (alvo != null) { Bounds = alvo.Bounds; BringToFront(); }
+        Visible = true; Ritmo.Entrar(this); Invalidate();
     }
-    public void Parar() { if (!Ativa) return; Ativa = false; if (espera != null) espera.Stop(); Ritmo.Sair(this); Visible = false; }
+    // Quem já apareceu fica pelo menos 0,8 s, para não piscar.
+    public void Parar() {
+        if (!Ativa) return; Ativa = false; espera.Stop(); if (!naTela) return;
+        int falta = Ritmo.Parado ? 0 : (int)(800 - Tempo * 1000); if (falta < 15) Sumir(); else { saida.Interval = falta; saida.Start(); }
+    }
+    void Sumir() { saida.Stop(); if (Ativa) return; naTela = false; Ritmo.Sair(this); Visible = false; }
     public void Bater(bool anda) {
         double seg = Math.Floor(Tempo);
         if (!anda || Tipo == "medir") { if (seg == ultimo) return; ultimo = seg; if (!anda && Tipo != "medir" && Feito < 0) return; }
@@ -327,24 +373,18 @@ public class Cena : Control {
     }
     Rectangle Area() {
         if (Solta) return ClientRectangle;
-        if (!Cheia) return new Rectangle(0, Tema.Px(4), Math.Min(Width / 2, Tema.Px(250)), Height - Tema.Px(4));
-        int h = Math.Max(0, Math.Min(Height - Tema.Px(100), Tema.Px(225))), w = Math.Min(Width - Tema.Px(20), h * 320 / 150), y = Math.Max(Tema.Px(6), (Height - h - Tema.Px(86)) * 2 / 5); return new Rectangle((Width - w) / 2, y, w, h);
+        int h = Math.Max(0, Math.Min(Height - Tema.Px(130), Tema.Px(300))), w = Math.Min(Width - Tema.Px(30), h * 320 / 150); h = Math.Min(h, w * 150 / 320);
+        return new Rectangle((Width - w) / 2, Math.Max(Tema.Px(8), (Height - h - Tema.Px(100)) / 2), w, h);
     }
-    protected override void Dispose(bool d) { if (d) { Ritmo.Sair(this); if (espera != null) espera.Dispose(); } base.Dispose(d); }
+    protected override void Dispose(bool d) { if (d) { Ritmo.Sair(this); espera.Dispose(); saida.Dispose(); } base.Dispose(d); }
     protected override void OnPaint(PaintEventArgs e) {
-        var g = e.Graphics; g.Clear(Solta ? Parent.BackColor : Tema.Cartao); var a = Area(); if (Width < 20 || Height < 20) return;
-        if (Solta) { Cenas.Desenhar(g, Tipo, a, Tempo, Modo, -1); return; }
-        if (a.Height > Tema.Px(40)) { var q = a; q.Inflate(-Tema.Px(4), -Tema.Px(5)); Cenas.Desenhar(g, Tipo, q, Tempo, Modo, Tipo == "medir" ? Math.Min(1, Math.Floor(Tempo) / 10) : Feito); }
-        var f = TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis;
-        if (Cheia) {
-            int y = a.Bottom + Tema.Px(10), w = Math.Min(Width - Tema.Px(30), Tema.Px(560)), x = (Width - w) / 2; f |= TextFormatFlags.HorizontalCenter;
-            TextRenderer.DrawText(g, Titulo, Tema.Numero, new Rectangle(x, y, w, Tema.Px(28)), Tema.Texto, f); TextRenderer.DrawText(g, Texto, Tema.Normal, new Rectangle(x, y + Tema.Px(30), w, Tema.Px(22)), Tema.Suave, f);
-            if (Feito >= 0) Tema.Barra(g, new RectangleF((Width - Tema.Px(260)) / 2f, y + Tema.Px(60), Tema.Px(260), Tema.Px(5)), Feito, Tema.Destaque);
-        } else {
-            using (var n = new Pen(Tema.Borda)) g.DrawLine(n, 0, 0, Width, 0); int x = a.Right + Tema.Px(14), w = Width - x - Tema.Px(16), y = Height / 2 - Tema.Px(Feito >= 0 ? 30 : 24);
-            TextRenderer.DrawText(g, Titulo, Tema.Forte, new Rectangle(x, y, w, Tema.Px(22)), Tema.Texto, f); TextRenderer.DrawText(g, Texto, Tema.Normal, new Rectangle(x, y + Tema.Px(24), w, Tema.Px(22)), Tema.Suave, f);
-            if (Feito >= 0) Tema.Barra(g, new RectangleF(x, y + Tema.Px(52), Math.Min(w, Tema.Px(260)), Tema.Px(5)), Feito, Tema.Destaque);
-        }
+        var g = e.Graphics; if (Width < 20 || Height < 20) return; var a = Area();
+        if (Solta) { g.Clear(Parent.BackColor); Cenas.Desenhar(g, Tipo, a, Tempo, Modo, -1); return; }
+        if (a.Contains(e.ClipRectangle)) g.Clear(Tema.Cartao); else { g.Clear(Tema.Fundo); Tema.Caixa(g, new RectangleF(.5f, .5f, Width - 1.5f, Height - 1.5f), Tema.Px(8), Tema.Cartao, Tema.Borda); }
+        if (a.Height > Tema.Px(40)) Cenas.Desenhar(g, Tipo, a, Tempo, Modo, Tipo == "medir" ? Math.Min(1, Math.Floor(Tempo) / 10) : Feito);
+        var f = TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.HorizontalCenter; int y = a.Bottom + Tema.Px(12), w = Math.Min(Width - Tema.Px(30), Tema.Px(620)), x = (Width - w) / 2;
+        TextRenderer.DrawText(g, Titulo, Tema.Numero, new Rectangle(x, y, w, Tema.Px(28)), Tema.Texto, f); TextRenderer.DrawText(g, Texto, Tema.Normal, new Rectangle(x, y + Tema.Px(32), w, Tema.Px(22)), Tema.Suave, f);
+        if (Feito >= 0) Tema.Barra(g, new RectangleF((Width - Tema.Px(300)) / 2f, y + Tema.Px(66), Tema.Px(300), Tema.Px(5)), Feito, Tema.Destaque);
     }
 }
 }

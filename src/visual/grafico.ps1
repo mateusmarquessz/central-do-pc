@@ -84,7 +84,6 @@ public class Grafico : Control {
 public class FaixaTemperatura : Control {
     public string Situacao = "Medindo..."; public Color Cor = Color.Gray; public string[] Nomes = new string[0], Valores = new string[0]; public Color[] Cores = new Color[0];
     bool sobre;
-    protected override void Dispose(bool d) { if (d) Ritmo.Sair(this); base.Dispose(d); }
     public FaixaTemperatura() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; }
     protected override void OnMouseEnter(EventArgs e) { sobre = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { sobre = false; Invalidate(); base.OnMouseLeave(e); }
@@ -92,8 +91,7 @@ public class FaixaTemperatura : Control {
         var g = e.Graphics; g.Clear(Parent.BackColor); int m = Tema.Px(16), q = Tema.Px(38), meio = Height / 2;
         Tema.Caixa(g, new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Tema.Px(9), Tema.Cartao, sobre ? Tema.Destaque : Tema.Borda);
         var ic = new Rectangle(m, meio - q / 2, q, q); Tema.Caixa(g, ic, Tema.Px(9), Tema.Mistura(Tema.Destaque, Tema.Cartao, .16), Color.Empty);
-        bool medindo = Situacao == "Medindo..."; if (medindo) { Ritmo.Entrar(this); Cenas.Mini(g, "termometro", new RectangleF(ic.X + ic.Width / 2f - 24f * ic.Height / 52f, ic.Y + ic.Height / 26f, 150f * ic.Height / 52f, ic.Height * 48f / 52f), Ritmo.Agora); } else Ritmo.Sair(this);
-        if (!medindo) TextRenderer.DrawText(g, "\uE9CA", Tema.IconeGrande, ic, Tema.Destaque, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, "\uE9CA", Tema.IconeGrande, ic, Tema.Destaque, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         var f = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding; int x = ic.Right + Tema.Px(12), topo = meio - Tema.Px(21);
         int geral = Math.Max(Tema.Px(150), Width / 4 - x);
         Par(g, "Temperatura geral", Situacao, Cor, x, geral, topo, f, false);

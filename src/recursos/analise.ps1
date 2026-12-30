@@ -12,6 +12,7 @@ $script:BlocoAnalise = {
     $bb  = Get-Cim 'Win32_BaseBoard' | Select-Object -First 1
     $bio = Get-Cim 'Win32_BIOS' | Select-Object -First 1
     $gab = Get-Cim 'Win32_SystemEnclosure' | Select-Object -First 1
+    $banco = @(Get-Cim 'Win32_PhysicalMemoryArray' | Where-Object { $_.Use -eq 3 })
     $cv  = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     $mem = @(Get-Cim 'Win32_PhysicalMemory')
     $ramFisica = ($mem | Measure-Object Capacity -Sum).Sum
@@ -19,6 +20,8 @@ $script:BlocoAnalise = {
 
     $tiposNotebook = 8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32
     $notebook = ($cs.PCSystemType -eq 2) -or (@($gab.ChassisTypes | Where-Object { $tiposNotebook -contains $_ }).Count -gt 0)
+    $bateria = 0
+    if ($notebook) { $cheia = Get-Cim 'BatteryFullChargedCapacity' 'root/wmi' | Select-Object -First 1; $nova = Get-Cim 'BatteryStaticData' 'root/wmi' | Select-Object -First 1; if ($nova.DesignedCapacity -gt 0) { $bateria = [int][math]::Min(100, 100 * $cheia.FullChargedCapacity / $nova.DesignedCapacity) } }
 
     $gpus = foreach ($g in (Get-Cim 'Win32_VideoController' | Where-Object { $_.PNPDeviceID -like 'PCI\*' })) {
         $vram = 0
@@ -165,6 +168,9 @@ public static class CentralTela {
         Notebook = [bool]$notebook; RamGB = [int][math]::Round($ramFisica / 1GB); RamTotalMB = [int]($os.TotalVisibleMemorySize / 1KB); RamLivreMB = [int]($os.FreePhysicalMemory / 1KB)
         Pentes = @($mem | ForEach-Object { [pscustomobject]@{ GB = [math]::Round($_.Capacity / 1GB); Nominal = [int]$_.Speed; Atual = [int]$_.ConfiguredClockSpeed; Fabricante = ([string]$_.Manufacturer).Trim() } })
         Cpu = ([string]$cpu.Name).Trim(); Nucleos = $cpu.NumberOfCores; Threads = $cpu.NumberOfLogicalProcessors
+        BateriaPct = $bateria
+        MemTipo = [string]@{ 21 = 'DDR2'; 24 = 'DDR3'; 26 = 'DDR4'; 29 = 'LPDDR3'; 30 = 'LPDDR4'; 34 = 'DDR5'; 35 = 'LPDDR5' }[[int]@($mem.SMBIOSMemoryType)[0]]; MemTrocavel = @($mem | Where-Object { $_.FormFactor -in 8, 12 -and $_.SMBIOSMemoryType -notin 29, 30, 35 }).Count -gt 0
+        MemEncaixes = [int]($banco | Measure-Object MemoryDevices -Sum).Sum; MemMaxGB = [int](($banco | ForEach-Object { if ($_.MaxCapacityEx) { $_.MaxCapacityEx } else { $_.MaxCapacity } } | Measure-Object -Sum).Sum / 1MB)
         Gpus = @($gpus); Tela = $tela; Disco = $disco
         Placa = "$(([string]$bb.Manufacturer).Trim()) $(([string]$bb.Product).Trim())"; Bios = [string]$bio.SMBIOSBIOSVersion; DataBios = $bio.ReleaseDate
         Windows = "$($os.Caption) $(if ($cv.DisplayVersion) { $cv.DisplayVersion } else { $cv.ReleaseId }) (build $($os.BuildNumber).$($cv.UBR))"; HorasLigado = ((Get-Date) - $os.LastBootUpTime).TotalHours

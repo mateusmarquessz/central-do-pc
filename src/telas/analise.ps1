@@ -67,9 +67,9 @@ function Add-TelaAnalise {
     $cartoes = New-Object System.Windows.Forms.TableLayoutPanel
     $cartoes.Dock = 'Fill'; $cartoes.ColumnCount = 4; $cartoes.RowCount = 1; $cartoes.Margin = & $margem 0 0 0 0
     $i = 0
-    foreach ($c in @('Memória RAM', $script:GlifoRam, 'ram'), @('Processador', 0xE950, 'cpu'), @('Placa de vídeo', 0xE7F4, 'video'), @('Disco do Windows', 0xEDA2, 'disco')) {
+    foreach ($c in @('Memória RAM', $script:GlifoRam), @('Processador', 0xE950), @('Placa de vídeo', 0xE7F4), @('Disco do Windows', 0xEDA2)) {
         $x = New-Object CentralDoPC.Cartao
-        $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Animacao = $c[2]; $x.Dock = 'Fill'; $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 0
+        $x.Rotulo = $c[0]; $x.Glifo = [string][char]$c[1]; $x.Dock = 'Fill'; $x.Margin = & $margem $(if ($i) { 6 } else { 0 }) 0 $(if ($i -lt 3) { 6 } else { 0 }) 0
         $x.Add_Click({ if ($this.Tag) { $script:CartaoClicado = $this.Tag; Invoke-Seguro { Open-Configuracao $script:CartaoClicado } } })
         [void]$cartoes.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 25)))
         $cartoes.Controls.Add($x, $i, 0); $ui.Cartoes[$c[0]] = $x; $i++
@@ -91,7 +91,8 @@ function Add-TelaAnalise {
     $painel.Controls.Add($cartoes, 0, 0); $painel.Controls.Add($ui.Faixa, 0, 1); $painel.Controls.Add($dupla, 0, 2)
     $bAna = New-Botao 'Analisar de novo' { Invoke-Seguro { Start-Analise } } -Principal
     $bDrv1 = New-Botao 'Verificar drivers' { Invoke-Seguro { Start-VerificacaoWU } }
+    $bUpg = New-Botao 'Possíveis upgrades' { $script:UI.Abas.Ir($script:UI.AbaUpgrades) }
     $bRel = New-Botao 'Gerar relatório' { Invoke-Seguro { $a = New-Relatorio; Start-Process $a } }
-    $pg = & $novaAba 'Análise do PC' 'Analisando os componentes do PC...' $painel @($bAna, $bDrv1, $bRel)
+    $pg = & $novaAba 'Análise do PC' 'Analisando os componentes do PC...' $painel @($bAna, $bUpg, $bDrv1, $bRel)
     $ui.Resumo = $pg.Controls | Where-Object { $_ -is [CentralDoPC.Rotulo] } | Select-Object -First 1
 }

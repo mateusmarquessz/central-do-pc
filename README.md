@@ -21,7 +21,7 @@ Para Windows 11 e Windows 10 de 64 bits. É um arquivo só, com o app inteiro de
 - [Como instalar](#como-instalar)
 - [As telas](#as-telas)
   - Dia a dia: [Análise do PC](#análise-do-pc) · [Monitor](#monitor) · [Modo Jogo](#modo-jogo) · [Internet](#internet)
-  - Melhorar o PC: [Otimizações](#otimizações) · [Inicialização](#inicialização) · [Limpeza](#limpeza) · [Aplicativos do Windows](#aplicativos-do-windows) · [Drivers](#drivers)
+  - Melhorar o PC: [Possíveis upgrades](#possíveis-upgrades) · [Otimizações](#otimizações) · [Inicialização](#inicialização) · [Limpeza](#limpeza) · [Aplicativos do Windows](#aplicativos-do-windows) · [Drivers](#drivers)
   - Acompanhar: [Saúde do PC](#saúde-do-pc) · [Teste de RAM](#teste-de-ram) · [Antes e depois](#antes-e-depois) · [Desfazer](#desfazer) · [Histórico](#histórico)
 - [Aparência](#aparência)
 - [O que ele não faz, de propósito](#o-que-ele-não-faz-de-propósito)
@@ -36,6 +36,7 @@ Para Windows 11 e Windows 10 de 64 bits. É um arquivo só, com o app inteiro de
 | Ver uso e temperatura enquanto joga, com aviso se esquentar | [Monitor](#monitor) |
 | Fechar programas para sobrar memória para o jogo | [Modo Jogo](#modo-jogo) |
 | Descobrir se a internet está ruim em casa ou no provedor | [Internet](#internet) |
+| Saber que peça vale trocar e o que a placa-mãe aceita | [Possíveis upgrades](#possíveis-upgrades) |
 | Deixar o Windows mais leve | [Otimizações](#otimizações) |
 | Escolher o que abre junto com o Windows | [Inicialização](#inicialização) |
 | Liberar espaço e achar o que ocupa o disco | [Limpeza](#limpeza) |
@@ -92,6 +93,7 @@ As imagens usam dados de exemplo em algumas telas.
 - Cada linha explica o que aquilo significa, e a coluna **Resolver** abre a tela certa com um clique.
 - A faixa **Temperatura geral** mostra se algo está esquentando.
 - À direita ficam os programas que mais usam memória agora.
+- **Possíveis upgrades** mostra o que vale trocar neste PC.
 - **Gerar relatório** salva tudo em uma página que abre no navegador.
 
 ### Monitor
@@ -134,6 +136,28 @@ Mostra se a internet está boa para jogar e onde está o problema: em casa ou no
 - Testa separado o caminho até o seu roteador. Se a falha já aparece ali, o problema é o cabo, o Wi-Fi ou o roteador.
 - O teste completo usa até 600 MB. No 4G ou 5G, use **Só o ping**.
 - A velocidade é medida com o servidor de testes da Cloudflare e o ping, com o endereço 1.1.1.1. Eles veem só o endereço da sua conexão, como qualquer site.
+
+### Possíveis upgrades
+
+O que vale trocar no PC, peça por peça, a partir da placa-mãe que ele tem. Ao abrir, as peças antigas saem do gabinete, as novas entram e aparece o resultado:
+
+![Animação de Possíveis upgrades: processador, memória, placa de vídeo e SSD novos entram no gabinete e o desempenho sobe](imagens/animacao_upgrades.gif)
+
+![Tela Possíveis upgrades, com o que trocar primeiro e a melhor opção de cada peça](imagens/upgrades.png)
+
+- **O que vale trocar** mostra o que mais compensa, do urgente ao que não precisa. **De graça** é o que dá para ganhar sem comprar nada, como um monitor rodando abaixo da taxa que aceita.
+- **Conferir a lista** procura a página de compatibilidade no site da fabricante da placa-mãe.
+
+Em **Escolher opções** você compara as peças que cabem no seu PC e marca as que quer. O app monta a sua lista, diz que fonte ela pede e avisa se algo não combina:
+
+![Aba Escolher opções, com processadores e memórias para uma placa-mãe com DDR3](imagens/upgrades_opcoes.png)
+
+- **Processador**: até cinco modelos por placa-mãe, do mais rápido ao mais em conta. Vai das placas atuais às antigas com DDR3, para quem ainda não quer trocar tudo.
+- **Memória**: somar um pente igual ao que você tem ou trocar por um par maior, com o tipo certo e dentro do limite da placa.
+- **Placa de vídeo**: pela resolução do monitor e pelo processador, com a fonte mínima de cada uma.
+- **Notebook**: memória, SSD, monitor externo, bateria e o que ajuda a esquentar menos.
+
+É uma indicação geral, com modelos conferidos em dezembro de 2026. Antes de comprar, confirme o modelo e a versão da BIOS na lista da fabricante, e veja a fonte e o espaço no gabinete: o Windows não informa os dois. O app não mostra preços nem promete FPS.
 
 ### Otimizações
 
@@ -274,7 +298,7 @@ O tema claro ou escuro é o do Windows, e o botão ☰ recolhe o menu e deixa s�
 | --- | --- |
 | ![Tela Análise no tema claro](imagens/tema_claro.png) | ![Tela Análise com o menu recolhido](imagens/menu_recolhido.png) |
 
-Enquanto trabalha, cada tela mostra uma animação do que está fazendo. Na Internet, os pacotes mudam de direção entre ping, download e envio. No Teste de RAM, o azul grava e o verde confere.
+Enquanto trabalha, cada tela dá lugar a uma animação do que está fazendo e, no fim, mostra o resultado. Na Internet, os pacotes mudam de direção entre ping, download e envio. No Teste de RAM, o azul grava e o verde confere.
 
 ![Animações de carregamento: Internet, Análise do PC, Limpeza, Drivers, Saúde do PC e Modo Jogo](imagens/animacoes.gif)
 

@@ -113,9 +113,8 @@ public class Moldura : Panel {
 }
 
 public class Cartao : Control {
-    public string Rotulo = "", Valor = "...", Detalhe = "", Situacao = "", Glifo = "", Animacao = ""; public Color Cor = Color.Gray; public double Fracao = -1;
+    public string Rotulo = "", Valor = "...", Detalhe = "", Situacao = "", Glifo = ""; public Color Cor = Color.Gray; public double Fracao = -1;
     bool sobre;
-    protected override void Dispose(bool d) { if (d) Ritmo.Sair(this); base.Dispose(d); }
     public Cartao() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); }
     protected override void OnMouseEnter(EventArgs e) { sobre = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { sobre = false; Invalidate(); base.OnMouseLeave(e); }
@@ -133,8 +132,6 @@ public class Cartao : Control {
             else { pw = Tema.Px(9); Tema.Caixa(g, new RectangleF(Width - m - pw, m + q / 2 - pw / 2, pw, pw), pw / 2f, Cor, Color.Empty); }   // janela estreita: só o ponto de cor
         }
         TextRenderer.DrawText(g, Rotulo, Tema.Normal, new Rectangle(x, m, Width - m - x - pw - Tema.Px(6), q), Tema.Suave, f | TextFormatFlags.VerticalCenter);
-        if (Valor == "..." && Animacao != "") { Ritmo.Entrar(this); Cenas.Mini(g, Animacao, new RectangleF(m, m + q + Tema.Px(11), w, Math.Min(Tema.Px(54), Height - 2 * m - q - Tema.Px(8))), Ritmo.Agora); return; }   // enquanto não há valor
-        if (Animacao != "") Ritmo.Sair(this);
         TextRenderer.DrawText(g, Valor, Tema.Numero, new Rectangle(m, m + q + Tema.Px(9), w, Tema.Px(28)), Tema.Texto, f);
         TextRenderer.DrawText(g, Detalhe, Tema.Pequena, new Rectangle(m, m + q + Tema.Px(38), w, Tema.Px(18)), Tema.Suave, f);
         if (Fracao >= 0) Tema.Barra(g, new RectangleF(m, Height - m - Tema.Px(5), w, Tema.Px(5)), Fracao, Cor);
@@ -219,7 +216,7 @@ public class Grade : DataGridView {
     public void Terminar() {
         if (parado == 0 || --parado > 0) return;
         AutoSizeRowsMode = modo; if (SemNada != "") Vazio = SemNada; if (escondi) Tema.Congelar(this, false); Contar();
-        if (Cena != null && Cena.Cheia) Cena.Parar();
+        if (Cena != null && (Cena.Tag as string) == "linhas") Cena.Parar();   // só esperava a tabela ser preenchida
     }
     public Grade() {
         DoubleBuffered = true; Dock = DockStyle.Fill; BorderStyle = BorderStyle.None; BackgroundColor = Tema.Cartao; GridColor = Tema.Borda;

@@ -51,12 +51,12 @@ public sealed class TesteInternet {
     }
     // Quatro conexões ao mesmo tempo. O começo não conta, porque a velocidade ainda está subindo.
     double Medir(bool enviar, long limite) {
-        bytes = 0; bool fim = false; var pedidos = new HttpWebRequest[4]; var linhas = new Thread[4]; var relogio = Stopwatch.StartNew(); long marca = 0; double tMarca = 0, total = 0; ErroVelocidade = "";
+        bytes = 0; bool fim = false; long cada = Math.Min(25000000, limite / 4), reservado = 0;   // cada envio reserva a sua parte antes de sair: a soma nunca passa do limite
+        var pedidos = new HttpWebRequest[4]; var linhas = new Thread[4]; var relogio = Stopwatch.StartNew(); long marca = 0; double tMarca = 0, total = 0; ErroVelocidade = "";
         for (int k = 0; k < 4; k++) {
             int n = k; linhas[n] = new Thread(delegate() {
                 var b = new byte[65536]; if (enviar) new Random(n + 1).NextBytes(b);
-                try { while (!fim && !Cancelar && Interlocked.Read(ref bytes) < limite) {
-                    long cada = Math.Min(25000000, limite / 4);
+                try { while (!fim && !Cancelar && (enviar ? Interlocked.Add(ref reservado, cada) <= limite : Interlocked.Read(ref bytes) < limite)) {
                     var q = pedidos[n] = (HttpWebRequest)WebRequest.Create(Servidor + (enviar ? "/__up" : "/__down?bytes=" + cada));
                     q.ServicePoint.ConnectionLimit = 16; q.ServicePoint.Expect100Continue = false; q.Timeout = 10000; q.ReadWriteTimeout = 10000;
                     if (enviar) {

@@ -18,7 +18,7 @@ try {
     # 2. A versão e o visual vêm do próprio app
     $versao = [regex]::Match([System.IO.File]::ReadAllText((Join-Path $Raiz 'CentralDoPC.ps1')), "VersaoApp\s*=\s*'(\d+\.\d+)'").Groups[1].Value
     if (-not $versao) { throw 'Não achei a versão em CentralDoPC.ps1.' }
-    foreach ($v in 'tema', 'cenas', 'grafico') { . (Join-Path $Raiz "src\visual\$v.ps1") }
+    foreach ($v in 'tema', 'cenas') { . (Join-Path $Raiz "src\visual\$v.ps1") }
     [System.IO.File]::WriteAllText("$temp\visual.cs", $script:CodigoVisual, $utf8)
     [System.IO.File]::WriteAllText("$temp\versao.cs", "using System.Reflection; [assembly: AssemblyTitle(`"Instalador da Central do PC`")] [assembly: AssemblyProduct(`"Central do PC`")] [assembly: AssemblyVersion(`"$versao.0.0`")] [assembly: AssemblyFileVersion(`"$versao.0.0`")]", $utf8)
 
